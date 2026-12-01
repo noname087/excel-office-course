@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Excel Office &amp; Factory Pro — บทเรียน Microsoft Excel 14 ระดับสำหรับงานออฟฟิศและโรงงาน</title>
+  <title>Excel Office &amp; Factory Pro — บทเรียน Microsoft Excel 20 ระดับสำหรับงานออฟฟิศและโรงงาน</title>
   <style>
     /* =========================================
        1. DESIGN TOKENS & BASE STYLES
@@ -851,6 +851,30 @@
       color: var(--excel-dark);
     }
 
+    .excel-spill {
+      background: #eff6ff !important;
+      color: #1e3a8a;
+      box-shadow: inset 0 0 0 1px #93c5fd;
+    }
+
+    .pq-steps { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .pq-step {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-surface);
+      font-size: 14px; text-align: left; color: var(--text-main);
+    }
+    .pq-step.done { background: var(--excel-tint); border-color: var(--excel-border); }
+    .pq-step.next { border-color: var(--excel-primary); box-shadow: 0 0 0 2px rgba(16,124,65,0.15); }
+    .pq-step:disabled { opacity: 0.55; cursor: not-allowed; }
+    .pq-step .pq-num {
+      flex: 0 0 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      background: #e2e8f0; font-size: 12px; font-weight: 700;
+    }
+    .pq-step.done .pq-num { background: var(--excel-primary); color: #fff; }
+    .pq-m-code { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-top: 2px; word-break: break-all; }
+    .wi-table td.wi-hit { background: #fef2f2; color: #b91c1c; font-weight: 700; }
+    .wi-table td.wi-ok { background: #f0fdf4; color: #15803d; }
+
     .cell-cf-red {
       background: #fee2e2 !important;
       color: #b91c1c !important;
@@ -1457,7 +1481,7 @@
             <div class="brand-logo">X</div>
             <div>
               <div class="brand-title">Excel Office Pro</div>
-              <div class="brand-sub">หลักสูตรออฟฟิศ &amp; โรงงาน 14 ระดับ</div>
+              <div class="brand-sub">หลักสูตรออฟฟิศ &amp; โรงงาน 20 ระดับ</div>
             </div>
           </div>
           <button type="button" id="btn-close-sidebar" class="btn-close-sidebar" aria-label="ปิดเมนู">&times;</button>
@@ -1465,7 +1489,7 @@
         <div class="progress-box">
           <div class="progress-header">
             <span>ความคืบหน้าการเรียน</span>
-            <span class="progress-pct" id="progress-text">0/14 บท (0%)</span>
+            <span class="progress-pct" id="progress-text">0/20 บท (0%)</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="progress-fill"></div>
@@ -1494,7 +1518,7 @@
     <!-- Main Content -->
     <div class="main-content">
       <header class="mobile-topbar">
-        <button type="button" id="btn-open-sidebar" class="btn-menu">☰ เมนู 14 บท</button>
+        <button type="button" id="btn-open-sidebar" class="btn-menu">☰ เมนู 20 บท</button>
         <div style="font-weight:700;font-size:15px;">Excel Office Pro</div>
         <button type="button" id="btn-mobile-cheat" class="btn-menu">📑 สูตร</button>
       </header>
@@ -1560,6 +1584,16 @@
         hgConvVal: 2.5,
         hgConvFrom: 'kg',
         hgConvTo: 'g',
+        // Level 16 Power Query lab state
+        pqStep: 0,
+        // Level 19 What-If lab state
+        wiTarget: 12000,
+        wiDone: 7200,
+        wiDays: 14,
+        wiPerDay: 300,
+        wiScenario: 'base',
+        wiSS: 200,
+        wiStock: 750,
         // Cheat sheet state
         cheatQuery: '',
         cheatCategory: 'ทั้งหมด'
@@ -1574,7 +1608,7 @@
               if (Array.isArray(parsed.completedLessons)) state.completedLessons = parsed.completedLessons;
               if (parsed.quizAnswers && typeof parsed.quizAnswers === 'object') state.quizAnswers = parsed.quizAnswers;
               if (parsed.sandboxSolved && typeof parsed.sandboxSolved === 'object') state.sandboxSolved = parsed.sandboxSolved;
-              if (typeof parsed.lessonId === 'number' && parsed.lessonId >= 1 && parsed.lessonId <= 14) {
+              if (typeof parsed.lessonId === 'number' && parsed.lessonId >= 1 && parsed.lessonId <= LESSONS.length) {
                 state.lessonId = parsed.lessonId;
               }
             }
@@ -3137,6 +3171,850 @@
               explain: 'CHOOSE จะเลือกค่าตามลำดับตัวเลขที่ระบุไว้ในอาร์กิวเมนต์แรก เลข 2 จึงคืนค่าตัวเลือกที่ 2 คือ "กะบ่าย"'
             }
           ]
+        },
+        // ---------------- LEVEL 15 ----------------
+        {
+          id: 15,
+          level: 'ระดับ 15',
+          shortTitle: 'Dynamic Array: FILTER, UNIQUE, SORT',
+          title: 'Dynamic Array — FILTER, UNIQUE, SORT & XLOOKUP หลายเงื่อนไข',
+          subtitle: 'สูตรเดียวได้ผลลัพธ์ทั้งตาราง (Spill) ดึงรายการที่ต้องสั่งซื้อ ทำรายชื่อไม่ซ้ำ และค้นหาด้วย 2 เงื่อนไขขึ้นไป',
+          theoryHtml:
+            '<div class="card">' +
+              '<h3>1. Spill คืออะไร? (หัวใจของ Excel ยุคใหม่)</h3>' +
+              '<p>สูตรแบบเดิม 1 สูตรได้คำตอบ 1 ช่อง แต่ <strong>Dynamic Array</strong> พิมพ์สูตรแค่ช่องเดียว ผลลัพธ์จะ <strong>"Spill" (ไหลล้น)</strong> ลงไปช่องด้านล่าง/ด้านขวาให้เองตามจำนวนข้อมูล และอัปเดตอัตโนมัติเมื่อข้อมูลต้นทางเปลี่ยน — ไม่ต้องลากสูตร ไม่ต้องกด Ctrl+Shift+Enter</p>' +
+              '<ul class="list-clean">' +
+                '<li>พื้นที่ที่ Spill จะมี <strong>กรอบสีฟ้า</strong> แก้ไขได้เฉพาะช่องแรกที่พิมพ์สูตร</li>' +
+                '<li>ถ้ามีข้อมูลขวางทางอยู่ จะขึ้น <code>#SPILL!</code> → ลบข้อมูลที่ขวางออก สูตรจะทำงานเอง</li>' +
+                '<li>อ้างอิงผลลัพธ์ทั้งชุดด้วยเครื่องหมาย <code>#</code> เช่น <code>=COUNTA(E2#)</code> นับจำนวนรายการที่ Spill ออกมา</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="card card-highlight">' +
+              '<h3>2. 3 สูตรหลักที่ใช้แทนการ Filter / Remove Duplicates / Sort ด้วยมือ</h3>' +
+              '<div class="table-wrap">' +
+                '<table class="std-table">' +
+                  '<thead><tr><th>สูตร</th><th>โครงสร้าง</th><th>ตัวอย่างงานคลัง / ผลิต</th></tr></thead>' +
+                  '<tbody>' +
+                    '<tr class="hl-row"><td><code>FILTER</code></td><td><code>=FILTER(ช่วงข้อมูล, เงื่อนไข, [ถ้าไม่พบ])</code></td><td>ดึงรายการพาร์ทที่สต็อก <strong>ต่ำกว่า ROP</strong>: <code>=FILTER(A2:A7, B2:B7&lt;C2:C7)</code></td></tr>' +
+                    '<tr><td><code>UNIQUE</code></td><td><code>=UNIQUE(ช่วงข้อมูล)</code></td><td>รายชื่อซัพพลายเออร์ไม่ซ้ำ เอาไปทำ Dropdown หรือหัวตารางสรุป</td></tr>' +
+                    '<tr><td><code>SORT</code></td><td><code>=SORT(ช่วงข้อมูล, คอลัมน์ที่, 1 หรือ -1)</code></td><td>เรียงพาร์ทตามยอดใช้มาก → น้อย (<code>-1</code> = มากไปน้อย)</td></tr>' +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+              '<div class="code-block">' +
+                '<span class="comment">// หลายเงื่อนไขใน FILTER: ใช้ * แทน "และ" (AND), ใช้ + แทน "หรือ" (OR)</span><br>' +
+                '=FILTER(A2:C20, (B2:B20="Zone A")*(C2:C20&lt;100), "ไม่มีรายการ")<br><br>' +
+                '<span class="comment">// ซ้อนกันได้: รายชื่อซัพพลายเออร์ไม่ซ้ำ เรียง ก-ฮ</span><br>' +
+                '=SORT(UNIQUE(B2:B50))' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h3>3. XLOOKUP หลายเงื่อนไข (ไม่ต้องสร้างคอลัมน์ช่วยต่อข้อความ)</h3>' +
+              '<p>เวลาต้องหาข้อมูลด้วย 2 คีย์ เช่น <strong>รหัสพาร์ท + ซัพพลายเออร์</strong> แบบเดิมต้องสร้างคอลัมน์ช่วย <code>=A2&amp;B2</code> แต่ตอนนี้คูณเงื่อนไขเข้าด้วยกันได้เลย:</p>' +
+              '<div class="code-block">' +
+                '=XLOOKUP(1, (A2:A6=E2)*(B2:B6=F2), C2:C6)<br>' +
+                '<span class="comment">// (A=E2)*(B=F2) ได้ 1 เฉพาะแถวที่ตรงทั้ง 2 เงื่อนไข แล้ว XLOOKUP หาเลข 1 นั้น</span>' +
+              '</div>' +
+            '</div>',
+          scenario: 'ทุกเช้าคุณต้องส่งรายการพาร์ทที่ต้องสั่งซื้อให้ทีมจัดซื้อ แทนที่จะกด Filter แล้วก๊อปปี้วางทุกวัน ให้ทำชีต "ต้องสั่งซื้อ" ด้วย <code>=FILTER(A2:A500, B2:B500&lt;C2:C500)</code> ครั้งเดียว — พรุ่งนี้แค่อัปเดตสต็อก รายการก็เปลี่ยนเอง',
+          warning: 'Dynamic Array ใช้ได้ใน <strong>Microsoft 365, Excel 2021 ขึ้นไป และ Excel for the web</strong> เท่านั้น ถ้าส่งไฟล์ให้คนที่ใช้ Excel 2016/2019 จะเห็นเป็น <code>_xlfn.FILTER</code> หรือ #NAME? — และอย่าลืมเว้นช่องด้านล่างให้ว่างพอ ไม่งั้นจะขึ้น <code>#SPILL!</code>',
+          sandbox: {
+            columns: ['A', 'B', 'C', 'D', 'E'],
+            rows: [['', '', '', '', '']],
+            tasks: [
+              {
+                title: 'โจทย์ 15.1: FILTER หาพาร์ทที่ต้องสั่งซื้อ',
+                instruction: 'พิมพ์สูตรในช่อง <strong>E2</strong> ใช้ <code>FILTER</code> ดึง <strong>รหัสพาร์ท (A2:A7)</strong> เฉพาะแถวที่ <strong>สต็อก (B2:B7) น้อยกว่า ROP (C2:C7)</strong> — ผลลัพธ์จะ Spill ลงมาเอง',
+                targetCell: 'E2',
+                placeholder: 'เช่น =FILTER(A2:A7, B2:B7<C2:C7)',
+                hint: '=FILTER(ช่วงที่จะดึง, เงื่อนไข) -> =FILTER(A2:A7, B2:B7<C2:C7)',
+                solution: '=FILTER(A2:A7, B2:B7<C2:C7)',
+                expectedValue: 'P-102|P-104|P-106',
+                spill: true,
+                columns: ['A', 'B', 'C', 'D', 'E'],
+                rows: [
+                  ['รหัสพาร์ท', 'สต็อก', 'ROP', '', 'ต้องสั่งซื้อ (Spill)'],
+                  ['P-101', 520, 300, '', ''],
+                  ['P-102', 80, 150, '', ''],
+                  ['P-103', 260, 200, '', ''],
+                  ['P-104', 40, 120, '', ''],
+                  ['P-105', 900, 400, '', ''],
+                  ['P-106', 15, 60, '', '']
+                ]
+              },
+              {
+                title: 'โจทย์ 15.2: UNIQUE รายชื่อซัพพลายเออร์',
+                instruction: 'พิมพ์สูตรในช่อง <strong>D2</strong> ใช้ <code>UNIQUE</code> ดึงรายชื่อ <strong>ซัพพลายเออร์ (B2:B7)</strong> แบบไม่ซ้ำกัน',
+                targetCell: 'D2',
+                placeholder: 'เช่น =UNIQUE(B2:B7)',
+                hint: '=UNIQUE(B2:B7)',
+                solution: '=UNIQUE(B2:B7)',
+                expectedValue: 'Supplier A|Supplier B|Supplier C',
+                spill: true,
+                columns: ['A', 'B', 'C', 'D'],
+                rows: [
+                  ['เลขที่ PO', 'ซัพพลายเออร์', 'จำนวน', 'ซัพพลายเออร์ไม่ซ้ำ'],
+                  ['PO-001', 'Supplier A', 100, ''],
+                  ['PO-002', 'Supplier B', 250, ''],
+                  ['PO-003', 'Supplier A', 80, ''],
+                  ['PO-004', 'Supplier C', 40, ''],
+                  ['PO-005', 'Supplier B', 120, ''],
+                  ['PO-006', 'Supplier A', 60, '']
+                ]
+              },
+              {
+                title: 'โจทย์ 15.3: SORT เรียงยอดใช้มาก→น้อย',
+                instruction: 'พิมพ์สูตรในช่อง <strong>D2</strong> ใช้ <code>SORT</code> เรียงตาราง <strong>A2:B6</strong> ตาม <strong>คอลัมน์ที่ 2 (ยอดใช้/เดือน)</strong> จาก <strong>มากไปน้อย (-1)</strong> — ผลลัพธ์จะ Spill 2 คอลัมน์ (D:E)',
+                targetCell: 'D2',
+                placeholder: 'เช่น =SORT(A2:B6, 2, -1)',
+                hint: '=SORT(ช่วง, คอลัมน์ที่ใช้เรียง, -1) -> =SORT(A2:B6, 2, -1)',
+                solution: '=SORT(A2:B6, 2, -1)',
+                expectedValue: 'P-203|1200|P-201|950|P-205|430|P-202|300|P-204|75',
+                spill: true,
+                columns: ['A', 'B', 'C', 'D', 'E'],
+                rows: [
+                  ['รหัสพาร์ท', 'ยอดใช้/เดือน', '', 'เรียงแล้ว: รหัส', 'ยอดใช้'],
+                  ['P-201', 950, '', '', ''],
+                  ['P-202', 300, '', '', ''],
+                  ['P-203', 1200, '', '', ''],
+                  ['P-204', 75, '', '', ''],
+                  ['P-205', 430, '', '', '']
+                ]
+              },
+              {
+                title: 'โจทย์ 15.4: XLOOKUP 2 เงื่อนไข',
+                instruction: 'พิมพ์สูตรในช่อง <strong>G2</strong> หาราคาของพาร์ท <code>E2</code> (P-301) ที่ซื้อจาก <code>F2</code> (Supplier B) ด้วย <code>XLOOKUP</code> แบบ 2 เงื่อนไข: <code>(A2:A6=E2)*(B2:B6=F2)</code>',
+                targetCell: 'G2',
+                placeholder: 'เช่น =XLOOKUP(1, (A2:A6=E2)*(B2:B6=F2), C2:C6)',
+                hint: 'ค้นหาเลข 1 ในผลคูณเงื่อนไข -> =XLOOKUP(1, (A2:A6=E2)*(B2:B6=F2), C2:C6)',
+                solution: '=XLOOKUP(1, (A2:A6=E2)*(B2:B6=F2), C2:C6)',
+                expectedValue: 42,
+                columns: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+                rows: [
+                  ['รหัสพาร์ท', 'ซัพพลายเออร์', 'ราคา/ชิ้น', '', 'หาพาร์ท', 'จากซัพฯ', 'ราคา'],
+                  ['P-301', 'Supplier A', 45, '', 'P-301', 'Supplier B', ''],
+                  ['P-302', 'Supplier A', 18, '', '', '', ''],
+                  ['P-301', 'Supplier B', 42, '', '', '', ''],
+                  ['P-302', 'Supplier C', 17, '', '', '', ''],
+                  ['P-301', 'Supplier C', 47, '', '', '', '']
+                ]
+              }
+            ]
+          },
+          quiz: [
+            {
+              q: 'พิมพ์ =UNIQUE(B2:B50) ในช่อง D2 แล้วขึ้น #SPILL! สาเหตุคืออะไร?',
+              options: [
+                'สูตรเขียนผิด ต้องกด Ctrl+Shift+Enter',
+                'มีข้อมูลขวางอยู่ในช่องด้านล่างที่ผลลัพธ์จะไหลลงไป',
+                'ข้อมูลใน B2:B50 ไม่มีค่าซ้ำเลย',
+                'UNIQUE ใช้กับข้อความไม่ได้'
+              ],
+              answer: 1,
+              explain: '#SPILL! แปลว่าพื้นที่ที่ผลลัพธ์จะกระจายลงไปมีข้อมูลขวางอยู่ ลบข้อมูลที่ขวางออก สูตรจะแสดงผลทันที'
+            },
+            {
+              q: 'ต้องการดึงรายการที่อยู่ "Zone A" และ จำนวน < 100 พร้อมกัน ควรเขียนเงื่อนไขใน FILTER อย่างไร?',
+              options: [
+                '=FILTER(A2:C20, AND(B2:B20="Zone A", C2:C20<100))',
+                '=FILTER(A2:C20, (B2:B20="Zone A")+(C2:C20<100))',
+                '=FILTER(A2:C20, (B2:B20="Zone A")*(C2:C20<100))',
+                '=FILTER(A2:C20, B2:B20="Zone A", C2:C20<100)'
+              ],
+              answer: 2,
+              explain: 'ใน Dynamic Array ใช้ * แทน "และ" (AND) และใช้ + แทน "หรือ" (OR) — ฟังก์ชัน AND() จะยุบทั้งช่วงเหลือคำตอบเดียวจึงใช้ไม่ได้'
+            },
+            {
+              q: 'FILTER หาไม่พบข้อมูลที่ตรงเงื่อนไขเลย และไม่ได้ใส่อาร์กิวเมนต์ที่ 3 จะแสดงผลอะไร?',
+              options: ['0', 'ช่องว่าง', '#CALC!', '#N/A'],
+              answer: 2,
+              explain: 'FILTER คืน #CALC! เมื่อผลลัพธ์ว่าง แนะนำให้ใส่ข้อความสำรอง เช่น =FILTER(A2:A7, B2:B7<C2:C7, "ไม่มีรายการ")'
+            }
+          ]
+        },
+
+        // ---------------- LEVEL 16 ----------------
+        {
+          id: 16,
+          level: 'ระดับ 16',
+          shortTitle: 'Power Query ล้างข้อมูลอัตโนมัติ',
+          title: 'Power Query — ล้างไฟล์ Export จากระบบอัตโนมัติ กด Refresh ครั้งเดียวจบ',
+          subtitle: 'บันทึกขั้นตอนลบหัวรายงาน แยกคอลัมน์ ตัดช่องว่าง เปลี่ยนชนิดข้อมูล และรวมไฟล์หลายเดือน โดยไม่ต้องเขียนสูตรหรือ VBA',
+          theoryHtml:
+            '<div class="card">' +
+              '<h3>1. Power Query แก้ปัญหาอะไร?</h3>' +
+              '<p>ถ้าคุณต้อง Export รายงานจากระบบ (ERP, AS/400, WMS) มาเป็น Excel/CSV ทุกวัน แล้วนั่งลบหัวรายงาน ลบแถวว่าง แยกคอลัมน์ ตัดช่องว่าง แปลงตัวเลขที่เป็นข้อความ… <strong>Power Query จะ "อัดวิดีโอ" ทุกขั้นตอนไว้ (Applied Steps)</strong> ครั้งหน้าแค่วางไฟล์ใหม่แล้วกด <strong>Refresh</strong> ทุกอย่างทำซ้ำให้เองในไม่กี่วินาที</p>' +
+              '<ul class="list-clean">' +
+                '<li><strong>เปิดใช้:</strong> แท็บ <strong>Data → Get Data</strong> (หรือ From Text/CSV, From Table/Range) — มีในตัวตั้งแต่ Excel 2016 ขึ้นไป</li>' +
+                '<li><strong>ไม่แตะข้อมูลต้นฉบับ:</strong> ไฟล์ดิบยังอยู่ครบ ผลลัพธ์ถูกโหลดเป็นตารางใหม่ (<strong>Close &amp; Load</strong>)</li>' +
+                '<li><strong>อัปเดต:</strong> คลิกขวาที่ตาราง → Refresh หรือ <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">F5</span> (Refresh All)</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="card card-highlight">' +
+              '<h3>2. 8 คำสั่งที่ใช้บ่อยที่สุดใน Power Query Editor</h3>' +
+              '<div class="table-wrap">' +
+                '<table class="std-table">' +
+                  '<thead><tr><th>คำสั่ง (เมนู)</th><th>ใช้ทำอะไร</th></tr></thead>' +
+                  '<tbody>' +
+                    '<tr><td>Remove Rows → Remove Top Rows</td><td>ลบหัวรายงาน/วันที่พิมพ์ ที่ระบบแปะมาด้านบน</td></tr>' +
+                    '<tr><td>Use First Row as Headers</td><td>ยกแถวแรกขึ้นเป็นชื่อคอลัมน์</td></tr>' +
+                    '<tr><td>Remove Rows → Remove Blank Rows</td><td>ลบแถวว่างที่คั่นกลางรายงาน</td></tr>' +
+                    '<tr class="hl-row"><td>Split Column → By Delimiter</td><td>แยก <code>รหัส|ชื่อ</code> หรือ <code>A-01-03</code> ออกเป็นหลายคอลัมน์</td></tr>' +
+                    '<tr><td>Format → Trim / Clean</td><td>ตัดช่องว่างหน้า-หลัง และอักขระที่มองไม่เห็น (สาเหตุ VLOOKUP หาไม่เจอ)</td></tr>' +
+                    '<tr class="hl-row"><td>Data Type (ABC/123)</td><td>แปลงตัวเลขที่เป็นข้อความ เช่น "1,500" ให้เป็นตัวเลขจริง</td></tr>' +
+                    '<tr><td>Remove Duplicates</td><td>ลบรายการซ้ำตามคอลัมน์ที่เลือก</td></tr>' +
+                    '<tr class="hl-row"><td>Get Data → From Folder → Combine</td><td>รวมไฟล์ทุกเดือนในโฟลเดอร์เดียวเป็นตารางเดียว ไฟล์ใหม่วางเพิ่มแล้ว Refresh</td></tr>' +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h3>3. Merge &amp; Append — ทางเลือกแทน VLOOKUP ข้ามไฟล์</h3>' +
+              '<div class="grid-2">' +
+                '<div class="mini-box"><h4>Append Queries (ต่อแถว)</h4><p>เอาตารางรูปแบบเดียวกันมาต่อกันด้านล่าง เช่น สต็อก APC-1 + APC-2</p></div>' +
+                '<div class="mini-box green"><h4>Merge Queries (จับคู่คอลัมน์)</h4><p>เหมือน VLOOKUP: เอาตาราง Master พาร์ทมาจับคู่ด้วยรหัสพาร์ท แล้วกาง (Expand) คอลัมน์ที่ต้องการ</p></div>' +
+              '</div>' +
+            '</div>',
+          scenario: 'ทุกเช้าคุณ Export รายงานสต็อกจากระบบเป็น CSV ที่มีหัวรายงาน 2 บรรทัด, รหัสกับชื่อพาร์ทติดกันในช่องเดียว, ตัวเลขมีคอมมาเป็นข้อความ และมีเว้นวรรคแอบซ่อน — ตั้ง Power Query ครั้งเดียว (10 นาที) แล้วทุกวันต่อจากนี้แค่วางไฟล์ใหม่ทับและกด <strong>Refresh All</strong>',
+          warning: 'Power Query อ้างอิง <strong>ชื่อคอลัมน์</strong> — ถ้าระบบต้นทางเปลี่ยนชื่อหัวคอลัมน์ (เช่น QTY → QUANTITY) Refresh จะ Error ต้องเข้าไปแก้ขั้นตอนที่อ้างชื่อเดิม และถ้าย้ายไฟล์ต้นทางไปโฟลเดอร์อื่น ให้แก้ path ที่ขั้นตอน <strong>Source</strong> (หรือ Data Source Settings)',
+          sandbox: {
+            isPowerQueryLab: true,
+            pqRaw: [
+              ['รายงานสต็อกคลัง (Export จากระบบ)', '', '', ''],
+              ['พิมพ์เมื่อ 01/12/2026 08:15', '', '', ''],
+              ['PART_NO|DESC', 'LOC', 'QTY', 'UNIT'],
+              ['  P-10021|BOLT M8 ', 'A-01-03', '120', 'PCS'],
+              ['', '', '', ''],
+              ['P-10458|AIR FILTER', ' B-02-11', '45', 'PCS'],
+              ['P-10021|BOLT M8', 'A-01-03', '120', 'PCS'],
+              ['P-20733|WASHER 6MM  ', 'A-03-07', '1,500', 'PCS'],
+              ['', '', '', ''],
+              ['P-31002|WHEEL SET', 'C-01-01', '8', 'SET']
+            ],
+            tasks: []
+          },
+          quiz: [
+            {
+              q: 'ข้อดีที่สำคัญที่สุดของการล้างข้อมูลด้วย Power Query เมื่อเทียบกับการทำด้วยมือคืออะไร?',
+              options: [
+                'ไฟล์มีขนาดเล็กลงเสมอ',
+                'บันทึกขั้นตอนไว้ ครั้งหน้ากด Refresh ก็ทำซ้ำให้เองทั้งหมด',
+                'ใช้ได้เฉพาะกับไฟล์ CSV',
+                'ทำให้สูตร VLOOKUP เร็วขึ้น'
+              ],
+              answer: 1,
+              explain: 'Power Query เก็บทุกขั้นตอนไว้ใน Applied Steps เมื่อข้อมูลต้นทางเปลี่ยน แค่กด Refresh ทุกขั้นตอนจะถูกรันใหม่อัตโนมัติ'
+            },
+            {
+              q: 'ต้องการรวมไฟล์รายงานรายเดือน 12 ไฟล์ (รูปแบบเดียวกัน) ที่อยู่ในโฟลเดอร์เดียวกันเป็นตารางเดียว ควรใช้คำสั่งใด?',
+              options: [
+                'Get Data → From Folder → Combine',
+                'Merge Queries',
+                'Remove Duplicates',
+                'Split Column by Delimiter'
+              ],
+              answer: 0,
+              explain: 'From Folder → Combine จะต่อทุกไฟล์ในโฟลเดอร์เข้าด้วยกัน เดือนหน้าแค่วางไฟล์ใหม่ในโฟลเดอร์แล้วกด Refresh'
+            },
+            {
+              q: 'คอลัมน์ QTY มีค่า "1,500" ที่ Excel มองเป็นข้อความ ทำให้ SUM ไม่นับ ใน Power Query ควรแก้อย่างไร?',
+              options: [
+                'ใช้ Trim',
+                'เปลี่ยน Data Type ของคอลัมน์เป็นตัวเลข (Whole Number / Decimal)',
+                'ใช้ Remove Top Rows',
+                'ใช้ Append Queries'
+              ],
+              answer: 1,
+              explain: 'การเปลี่ยน Data Type เป็นตัวเลขจะแปลงข้อความตัวเลขให้เป็นตัวเลขจริง ทำให้ SUM, PivotTable คำนวณได้ถูกต้อง'
+            }
+          ]
+        },
+
+        // ---------------- LEVEL 17 ----------------
+        {
+          id: 17,
+          level: 'ระดับ 17',
+          shortTitle: 'Excel สำหรับคลังสินค้า (Warehouse KPI)',
+          title: 'Excel สำหรับคลังสินค้า — ABC Analysis, Inventory Turnover, Stock Aging & Cycle Count Accuracy',
+          subtitle: 'สูตร KPI ที่ฝ่ายคลังและ Inventory Control ใช้จริง: จัดกลุ่มพาร์ทตามมูลค่า วัดรอบหมุนเวียน อายุสต็อก และความแม่นยำการนับ',
+          theoryHtml:
+            '<div class="card">' +
+              '<h3>1. ABC Analysis — จัดกลุ่มพาร์ทตามมูลค่า (หลัก Pareto 80/20)</h3>' +
+              '<p>เรียงพาร์ทตาม <strong>มูลค่าใช้ต่อปี</strong> จากมากไปน้อย แล้วหา <strong>% สะสม</strong> พาร์ทกลุ่ม A (มูลค่าสะสมถึง ~80%) มักมีจำนวนรายการน้อยแต่มูลค่าสูง ควรนับบ่อยและคุมเข้มที่สุด</p>' +
+              '<div class="code-block">' +
+                '<span class="comment">// 1) % สะสม (ล็อกจุดเริ่ม $C$2 แล้วลากลง ช่วงจะยืดออกเรื่อยๆ):</span><br>' +
+                '=SUM($C$2:C2)/SUM($C$2:$C$7)<br><br>' +
+                '<span class="comment">// 2) จัดกลุ่ม A / B / C ตาม % สะสม:</span><br>' +
+                '=IF(D2&lt;=80%, "A", IF(D2&lt;=95%, "B", "C"))' +
+              '</div>' +
+              '<p style="margin-top:8px;color:var(--text-muted);">เกณฑ์ 80% / 95% เป็นค่าที่นิยมใช้ แต่ละบริษัทปรับได้ เช่น 70/90</p>' +
+            '</div>' +
+            '<div class="card card-highlight">' +
+              '<h3>2. KPI คลังสินค้าที่ต้องรู้</h3>' +
+              '<div class="table-wrap">' +
+                '<table class="std-table">' +
+                  '<thead><tr><th>KPI</th><th>สูตร Excel</th><th>ความหมาย</th></tr></thead>' +
+                  '<tbody>' +
+                    '<tr class="hl-row"><td>Inventory Turnover</td><td><code>=ต้นทุนขาย / AVERAGE(สต็อกต้นงวด, สต็อกปลายงวด)</code></td><td>สต็อกหมุนกี่รอบต่อปี (ยิ่งสูงยิ่งไม่จม)</td></tr>' +
+                    '<tr><td>Days of Inventory (DIO)</td><td><code>=365 / Turnover</code></td><td>สต็อกเฉลี่ยค้างอยู่กี่วัน</td></tr>' +
+                    '<tr class="hl-row"><td>Days of Stock (Coverage)</td><td><code>=สต็อกปัจจุบัน / ยอดใช้เฉลี่ยต่อวัน</code></td><td>ของที่มีพอใช้อีกกี่วัน</td></tr>' +
+                    '<tr><td>Stock Aging</td><td><code>=$F$2 - วันที่รับเข้า</code></td><td>อายุของล็อตเป็นวัน (F2 = วันที่ทำรายงาน)</td></tr>' +
+                    '<tr class="hl-row"><td>Cycle Count Accuracy</td><td><code>=SUMPRODUCT(--(ระบบ=นับจริง)) / COUNTA(รายการ)</code></td><td>% รายการที่นับตรงกับระบบ</td></tr>' +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h3>3. จัดช่วงอายุสต็อก (Aging Bucket) และ FIFO</h3>' +
+              '<div class="code-block">' +
+                '=IF(D2&lt;=30, "0-30 วัน", IF(D2&lt;=90, "31-90 วัน", "เกิน 90 วัน"))<br>' +
+                '<span class="comment">// Microsoft 365 เขียนสั้นกว่าด้วย IFS:</span><br>' +
+                '=IFS(D2&lt;=30, "0-30 วัน", D2&lt;=90, "31-90 วัน", TRUE, "เกิน 90 วัน")' +
+              '</div>' +
+              '<p style="margin-top:8px;">นำคอลัมน์ Aging ไปทำ PivotTable สรุปมูลค่าตามช่วงอายุ จะเห็นทันทีว่าของค้างเกิน 90 วันมีมูลค่าเท่าไร — ใช้วางแผนเบิกตามหลัก <strong>FIFO</strong> (เข้าก่อน-ออกก่อน)</p>' +
+            '</div>',
+          scenario: 'หัวหน้าขอสรุปว่าควรนับสต็อกรายการไหนบ่อยที่สุด และมีของค้างนานเกิน 90 วันมูลค่าเท่าไร — ทำ <strong>ABC Analysis</strong> เพื่อกำหนดความถี่ Cycle Count (A = ทุกเดือน, B = ทุกไตรมาส, C = ปีละครั้ง) และใช้ <strong>Stock Aging</strong> หาของค้างไปคุยกับฝ่ายวางแผน',
+          warning: 'การหาร % สะสมต้อง <strong>ล็อกตัวหาร</strong> <code>SUM($C$2:$C$7)</code> และ <strong>ล็อกเฉพาะจุดเริ่ม</strong> ของตัวตั้ง <code>SUM($C$2:C2)</code> ถ้าลืมล็อก ลากสูตรลงแล้ว % จะเพี้ยนทั้งคอลัมน์ — และต้อง <strong>เรียงมูลค่ามาก→น้อยก่อน</strong> เสมอ',
+          sandbox: {
+            columns: ['A', 'B', 'C'],
+            rows: [['', '', '']],
+            tasks: [
+              {
+                title: 'โจทย์ 17.1: % สะสม (ABC)',
+                instruction: 'พิมพ์สูตรในช่อง <strong>D3</strong> หา <strong>% มูลค่าสะสม</strong> ถึงแถว 3 = <code>SUM($C$2:C3)</code> หารด้วยมูลค่ารวม <code>SUM($C$2:$C$7)</code>',
+                targetCell: 'D3',
+                placeholder: 'เช่น =SUM($C$2:C3)/SUM($C$2:$C$7)',
+                hint: '=SUM($C$2:C3)/SUM($C$2:$C$7)',
+                solution: '=SUM($C$2:C3)/SUM($C$2:$C$7)',
+                expectedValue: 0.75,
+                format: 'percent',
+                colFormats: { 3: 'percent' },
+                columns: ['A', 'B', 'C', 'D', 'E'],
+                rows: [
+                  ['รหัสพาร์ท', 'ชื่อพาร์ท', 'มูลค่าใช้/ปี (บาท)', '% สะสม', 'กลุ่ม'],
+                  ['P-501', 'ENGINE MOUNT', 500000, 0.5, 'A'],
+                  ['P-502', 'BRAKE PAD SET', 250000, '', ''],
+                  ['P-503', 'AIR FILTER', 120000, 0.87, ''],
+                  ['P-504', 'SPARK PLUG', 60000, 0.93, ''],
+                  ['P-505', 'BOLT M8', 40000, 0.97, ''],
+                  ['P-506', 'WASHER 6MM', 30000, 1, '']
+                ]
+              },
+              {
+                title: 'โจทย์ 17.2: จัดกลุ่ม A/B/C',
+                instruction: 'พิมพ์สูตรในช่อง <strong>E4</strong> จัดกลุ่มจาก % สะสมในช่อง <code>D4</code> (87%): ถ้า ≤ 80% = <code>"A"</code>, ≤ 95% = <code>"B"</code> นอกนั้น <code>"C"</code>',
+                targetCell: 'E4',
+                placeholder: 'เช่น =IF(D4<=80%,"A",IF(D4<=95%,"B","C"))',
+                hint: 'IF ซ้อน 2 ชั้น -> =IF(D4<=80%,"A",IF(D4<=95%,"B","C"))',
+                solution: '=IF(D4<=80%,"A",IF(D4<=95%,"B","C"))',
+                expectedValue: 'B',
+                acceptFnGroups: [['IF'], ['IFS']],
+                colFormats: { 3: 'percent' },
+                columns: ['A', 'B', 'C', 'D', 'E'],
+                rows: [
+                  ['รหัสพาร์ท', 'ชื่อพาร์ท', 'มูลค่าใช้/ปี (บาท)', '% สะสม', 'กลุ่ม'],
+                  ['P-501', 'ENGINE MOUNT', 500000, 0.5, 'A'],
+                  ['P-502', 'BRAKE PAD SET', 250000, 0.75, 'A'],
+                  ['P-503', 'AIR FILTER', 120000, 0.87, ''],
+                  ['P-504', 'SPARK PLUG', 60000, 0.93, ''],
+                  ['P-505', 'BOLT M8', 40000, 0.97, ''],
+                  ['P-506', 'WASHER 6MM', 30000, 1, '']
+                ]
+              },
+              {
+                title: 'โจทย์ 17.3: Inventory Turnover',
+                instruction: 'พิมพ์สูตรในช่อง <strong>E2</strong> หา <strong>รอบหมุนเวียนสต็อก</strong> = ต้นทุนขายทั้งปี <code>B2</code> ÷ สต็อกเฉลี่ย <code>AVERAGE(C2, D2)</code>',
+                targetCell: 'E2',
+                placeholder: 'เช่น =B2/AVERAGE(C2,D2)',
+                hint: '=B2/AVERAGE(C2, D2)',
+                solution: '=B2/AVERAGE(C2, D2)',
+                expectedValue: 6,
+                columns: ['A', 'B', 'C', 'D', 'E'],
+                rows: [
+                  ['คลัง', 'ต้นทุนขาย/ปี', 'สต็อกต้นปี', 'สต็อกปลายปี', 'Turnover (รอบ)'],
+                  ['คลังอะไหล่', 1200000, 180000, 220000, '']
+                ]
+              },
+              {
+                title: 'โจทย์ 17.4: Stock Aging (วัน)',
+                instruction: 'พิมพ์สูตรในช่อง <strong>D2</strong> หา <strong>อายุของล็อต</strong> = วันที่ทำรายงาน <code>$F$2</code> ลบ วันที่รับเข้า <code>B2</code>',
+                targetCell: 'D2',
+                placeholder: 'เช่น =$F$2-B2',
+                hint: 'วันที่ลบกันได้เป็นจำนวนวัน -> =$F$2-B2',
+                solution: '=$F$2-B2',
+                expectedValue: 60,
+                columns: ['A', 'B', 'C', 'D', 'E', 'F'],
+                rows: [
+                  ['ล็อต', 'วันที่รับเข้า', 'จำนวน', 'อายุ (วัน)', '', 'วันที่รายงาน'],
+                  ['LOT-2401', '2026-10-02', 300, '', '', '2026-12-01'],
+                  ['LOT-2402', '2026-11-20', 150, 11, '', ''],
+                  ['LOT-2403', '2026-07-15', 80, 139, '', '']
+                ]
+              },
+              {
+                title: 'โจทย์ 17.5: Cycle Count Accuracy',
+                instruction: 'พิมพ์สูตรในช่อง <strong>E2</strong> หา <strong>% รายการที่นับตรงกับระบบ</strong> = <code>SUMPRODUCT(--(B2:B6=C2:C6))</code> ÷ <code>COUNTA(A2:A6)</code>',
+                targetCell: 'E2',
+                placeholder: 'เช่น =SUMPRODUCT(--(B2:B6=C2:C6))/COUNTA(A2:A6)',
+                hint: '-- เปลี่ยน TRUE/FALSE เป็น 1/0 -> =SUMPRODUCT(--(B2:B6=C2:C6))/COUNTA(A2:A6)',
+                solution: '=SUMPRODUCT(--(B2:B6=C2:C6))/COUNTA(A2:A6)',
+                expectedValue: 0.8,
+                format: 'percent',
+                acceptFnGroups: [['SUMPRODUCT'], ['COUNTIF'], ['FILTER'], ['SUM']],
+                columns: ['A', 'B', 'C', 'D', 'E'],
+                rows: [
+                  ['รหัสพาร์ท', 'ยอดในระบบ', 'นับจริง', '', 'Accuracy %'],
+                  ['P-601', 120, 120, '', ''],
+                  ['P-602', 45, 44, '', ''],
+                  ['P-603', 300, 300, '', ''],
+                  ['P-604', 18, 18, '', ''],
+                  ['P-605', 960, 960, '', '']
+                ]
+              }
+            ]
+          },
+          quiz: [
+            {
+              q: 'ในการทำ ABC Analysis พาร์ทกลุ่ม A มีลักษณะอย่างไร?',
+              options: [
+                'จำนวนรายการมากที่สุด แต่มูลค่ารวมน้อย',
+                'จำนวนรายการน้อย แต่มีมูลค่ารวมสูงสุด (ประมาณ 80% ของมูลค่า)',
+                'พาร์ทที่ค้างนานที่สุด',
+                'พาร์ทที่เรียงตามตัวอักษร A'
+              ],
+              answer: 1,
+              explain: 'ตามหลัก Pareto พาร์ทส่วนน้อย (กลุ่ม A) มักคิดเป็นมูลค่าส่วนใหญ่ จึงควรนับบ่อยและควบคุมเข้มที่สุด'
+            },
+            {
+              q: 'ต้นทุนขายทั้งปี 1,200,000 บาท สต็อกเฉลี่ย 200,000 บาท Inventory Turnover และ Days of Inventory คือเท่าไร?',
+              options: [
+                '6 รอบ / ประมาณ 61 วัน',
+                '0.17 รอบ / 365 วัน',
+                '6 รอบ / 6 วัน',
+                '1,000,000 รอบ / 1 วัน'
+              ],
+              answer: 0,
+              explain: 'Turnover = 1,200,000 ÷ 200,000 = 6 รอบ และ DIO = 365 ÷ 6 ≈ 60.8 วัน'
+            },
+            {
+              q: 'สูตร =SUMPRODUCT(--(B2:B6=C2:C6)) ใช้ทำอะไร?',
+              options: [
+                'รวมยอดในระบบทั้งหมด',
+                'นับจำนวนแถวที่ยอดในระบบ (B) ตรงกับยอดนับจริง (C)',
+                'หาผลต่างระหว่าง B กับ C',
+                'หาค่าเฉลี่ยของยอดนับจริง'
+              ],
+              answer: 1,
+              explain: '(B2:B6=C2:C6) ได้ TRUE/FALSE ทีละแถว เครื่องหมาย -- แปลงเป็น 1/0 แล้ว SUMPRODUCT รวมจำนวนแถวที่ตรงกัน'
+            }
+          ]
+        },
+
+        // ---------------- LEVEL 18 ----------------
+        {
+          id: 18,
+          level: 'ระดับ 18',
+          shortTitle: 'Excel Table & Dashboard มืออาชีพ',
+          title: 'Excel Table, Structured Reference & Dashboard ระดับมืออาชีพ',
+          subtitle: 'ตั้งชื่อตาราง เขียนสูตรที่อ่านออกและไม่ต้องแก้ช่วงเมื่อข้อมูลเพิ่ม เชื่อม Slicer หลาย PivotTable และจัดหน้า Dashboard ให้ผู้บริหารอ่านใน 5 วินาที',
+          theoryHtml:
+            '<div class="card">' +
+              '<h3>1. ทำไมต้องแปลงเป็น Excel Table (Ctrl+T) ก่อนเสมอ</h3>' +
+              '<ul class="list-clean">' +
+                '<li><strong>ช่วงขยายเอง:</strong> เพิ่มแถวใหม่ต่อท้าย สูตร, PivotTable, กราฟ และ Power Query ที่อ้างตารางจะรวมแถวใหม่ให้อัตโนมัติ</li>' +
+                '<li><strong>ตั้งชื่อตาราง:</strong> คลิกในตาราง → แท็บ <strong>Table Design → Table Name</strong> เช่น <code>tblStock</code> (ห้ามเว้นวรรค)</li>' +
+                '<li><strong>สูตรอ่านรู้เรื่อง:</strong> แทนที่จะเห็น <code>=SUM(C2:C500)</code> จะเห็น <code>=SUM(tblStock[Qty])</code></li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="card card-highlight">' +
+              '<h3>2. Structured Reference — อ้างอิงด้วยชื่อคอลัมน์</h3>' +
+              '<div class="table-wrap">' +
+                '<table class="std-table">' +
+                  '<thead><tr><th>รูปแบบ</th><th>ความหมาย</th><th>ตัวอย่าง</th></tr></thead>' +
+                  '<tbody>' +
+                    '<tr class="hl-row"><td><code>ชื่อตาราง[คอลัมน์]</code></td><td>ทั้งคอลัมน์ (เฉพาะข้อมูล ไม่รวมหัว)</td><td><code>=SUM(tblStock[Qty])</code></td></tr>' +
+                    '<tr class="hl-row"><td><code>[@คอลัมน์]</code></td><td>ค่าใน <strong>แถวเดียวกัน</strong> (ใช้ในคอลัมน์คำนวณ)</td><td><code>=[@Qty]*[@UnitCost]</code></td></tr>' +
+                    '<tr><td><code>ชื่อตาราง[#Totals]</code></td><td>แถวผลรวม (Total Row)</td><td>เปิดที่ Table Design → Total Row</td></tr>' +
+                    '<tr><td><code>ชื่อตาราง[#All]</code></td><td>ทั้งตารางรวมหัวคอลัมน์</td><td><code>=ROWS(tblStock[#All])</code></td></tr>' +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+              '<p style="margin-top:8px;">พิมพ์ <code>[@Qty]*[@UnitCost]</code> ในแถวแรกของคอลัมน์ใหม่ แล้วกด Enter — Excel จะเติมสูตรให้ <strong>ทั้งคอลัมน์ทันที</strong> (Calculated Column)</p>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h3>3. สูตรจัดหน้า Dashboard ผู้บริหาร</h3>' +
+              '<div class="grid-3">' +
+                '<div class="mini-box"><h4>บนสุด: KPI Cards</h4><p>3–5 ตัวเลขสำคัญ (ยอดรวม, % ทันแผน, ของค้าง) ตัวใหญ่ อ่านได้ใน 5 วินาที</p></div>' +
+                '<div class="mini-box green"><h4>กลาง: กราฟแนวโน้ม</h4><p>กราฟเส้น/แท่งรายวัน-รายเดือน ใส่เส้นเป้าหมายเทียบ</p></div>' +
+                '<div class="mini-box"><h4>ล่าง: ตารางรายละเอียด</h4><p>Top 10 รายการที่ต้องจัดการ + Slicer ด้านซ้ายหรือด้านบน</p></div>' +
+              '</div>' +
+              '<ul class="list-clean" style="margin-top:10px;">' +
+                '<li><strong>Slicer คุมหลาย Pivot:</strong> คลิกขวา Slicer → <strong>Report Connections</strong> → ติ๊กทุก PivotTable ที่ใช้ข้อมูลเดียวกัน กดครั้งเดียวกรองทั้งหน้า</li>' +
+                '<li><strong>Timeline:</strong> PivotTable Analyze → Insert Timeline ใช้กรองช่วงวันที่แบบเลื่อน</li>' +
+                '<li><strong>สีน้อยแต่มีความหมาย:</strong> ใช้สีเทาเป็นหลัก แล้วใช้แดง/เขียวเฉพาะจุดที่ต้องการให้สังเกต</li>' +
+                '<li><strong>ต่อยอด:</strong> ถ้าข้อมูลใหญ่ขึ้นหรือต้องแชร์ออนไลน์ ย้ายแนวคิดเดียวกันไปทำใน <strong>Power BI</strong> ได้เลย</li>' +
+              '</ul>' +
+            '</div>',
+          scenario: 'คุณทำไฟล์สรุปสต็อกที่มีคนเพิ่มข้อมูลทุกวัน ถ้าใช้ <code>=SUM(C2:C500)</code> พอข้อมูลเกิน 500 แถวยอดจะขาดโดยไม่มีใครรู้ — เปลี่ยนเป็น Excel Table ชื่อ <code>tblStock</code> แล้วใช้ <code>=SUM(tblStock[Qty])</code> ยอดจะครอบคลุมทุกแถวเสมอ',
+          warning: 'อย่ามีแถวว่างหรือ Merge Cells ในตาราง และอย่าตั้งชื่อตารางซ้ำกับชื่อเซลล์ (เช่น <code>A1</code>, <code>ST2</code>) — ถ้าต้องการสูตรแบบล็อกคอลัมน์ให้เขียน <code>tblStock[[Qty]:[Qty]]</code> เพราะ <code>tblStock[Qty]</code> จะเลื่อนคอลัมน์ตามเมื่อลากสูตรไปด้านข้าง',
+          sandbox: {
+            tables: { tblStock: { firstRow: 2, lastRow: 6, cols: { Part: 'A', Zone: 'B', Qty: 'C', UnitCost: 'D', Value: 'E' } } },
+            columns: ['A', 'B', 'C', 'D', 'E'],
+            rows: [['', '', '', '', '']],
+            tasks: [
+              {
+                title: 'โจทย์ 18.1: SUM(tblStock[Qty])',
+                instruction: 'ตาราง A1:E6 ชื่อ <code>tblStock</code> มีคอลัมน์ <code>Part, Zone, Qty, UnitCost, Value</code> — พิมพ์สูตรในช่อง <strong>H2</strong> หา <strong>จำนวนรวมทั้งหมด</strong> ด้วย Structured Reference',
+                targetCell: 'H2',
+                placeholder: 'เช่น =SUM(tblStock[Qty])',
+                hint: '=SUM(tblStock[Qty])',
+                solution: '=SUM(tblStock[Qty])',
+                expectedValue: 1255,
+                mustInclude: 'tblStock[',
+                mustIncludeMsg: 'โจทย์นี้ให้ฝึกอ้างอิงแบบ Structured Reference เช่น <code>tblStock[Qty]</code> แทน C2:C6',
+                columns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+                rows: [
+                  ['Part', 'Zone', 'Qty', 'UnitCost', 'Value', '', 'สรุป', 'ผลลัพธ์'],
+                  ['P-701', 'A', 400, 12, 4800, '', 'จำนวนรวม', ''],
+                  ['P-702', 'B', 150, 85, 12750, '', '', ''],
+                  ['P-703', 'A', 600, 3, 1800, '', '', ''],
+                  ['P-704', 'C', 25, 450, 11250, '', '', ''],
+                  ['P-705', 'B', 80, 60, 4800, '', '', '']
+                ]
+              },
+              {
+                title: 'โจทย์ 18.2: SUMIFS กับชื่อคอลัมน์',
+                instruction: 'พิมพ์สูตรในช่อง <strong>H3</strong> หา <strong>มูลค่ารวม (Value) เฉพาะ Zone "A"</strong> โดยใช้ <code>SUMIFS(tblStock[Value], tblStock[Zone], "A")</code>',
+                targetCell: 'H3',
+                placeholder: 'เช่น =SUMIFS(tblStock[Value], tblStock[Zone], "A")',
+                hint: '=SUMIFS(tblStock[Value], tblStock[Zone], "A")',
+                solution: '=SUMIFS(tblStock[Value], tblStock[Zone], "A")',
+                expectedValue: 6600,
+                acceptFnGroups: [['SUMIFS'], ['SUMIF']],
+                mustInclude: 'tblStock[',
+                mustIncludeMsg: 'โจทย์นี้ให้ฝึกอ้างอิงแบบ Structured Reference เช่น <code>tblStock[Value]</code>',
+                columns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+                rows: [
+                  ['Part', 'Zone', 'Qty', 'UnitCost', 'Value', '', 'สรุป', 'ผลลัพธ์'],
+                  ['P-701', 'A', 400, 12, 4800, '', 'จำนวนรวม', 1255],
+                  ['P-702', 'B', 150, 85, 12750, '', 'มูลค่า Zone A', ''],
+                  ['P-703', 'A', 600, 3, 1800, '', '', ''],
+                  ['P-704', 'C', 25, 450, 11250, '', '', ''],
+                  ['P-705', 'B', 80, 60, 4800, '', '', '']
+                ]
+              },
+              {
+                title: 'โจทย์ 18.3: Calculated Column [@...]',
+                instruction: 'คอลัมน์ <code>Value</code> ยังว่างอยู่ — พิมพ์สูตรในช่อง <strong>E2</strong> (แถวในตาราง) ให้ Value = <code>[@Qty]</code> × <code>[@UnitCost]</code> ของแถวเดียวกัน',
+                targetCell: 'E2',
+                placeholder: 'เช่น =[@Qty]*[@UnitCost]',
+                hint: 'เครื่องหมาย @ แปลว่า "แถวนี้" -> =[@Qty]*[@UnitCost]',
+                solution: '=[@Qty]*[@UnitCost]',
+                expectedValue: 4800,
+                mustInclude: '[@',
+                mustIncludeMsg: 'โจทย์นี้ให้ฝึกใช้ <code>[@Qty]</code> และ <code>[@UnitCost]</code> (อ้างอิงแถวเดียวกันในตาราง)',
+                columns: ['A', 'B', 'C', 'D', 'E'],
+                rows: [
+                  ['Part', 'Zone', 'Qty', 'UnitCost', 'Value'],
+                  ['P-701', 'A', 400, 12, ''],
+                  ['P-702', 'B', 150, 85, ''],
+                  ['P-703', 'A', 600, 3, ''],
+                  ['P-704', 'C', 25, 450, ''],
+                  ['P-705', 'B', 80, 60, '']
+                ]
+              }
+            ]
+          },
+          quiz: [
+            {
+              q: 'ข้อดีหลักของ =SUM(tblStock[Qty]) เมื่อเทียบกับ =SUM(C2:C500) คืออะไร?',
+              options: [
+                'คำนวณเร็วกว่า 10 เท่า',
+                'ครอบคลุมแถวใหม่ที่เพิ่มเข้ามาในตารางอัตโนมัติ และอ่านสูตรเข้าใจง่าย',
+                'ใช้ได้กับ Excel ทุกเวอร์ชันย้อนไปถึง 2003',
+                'ไม่ต้องตั้งชื่อตาราง'
+              ],
+              answer: 1,
+              explain: 'Structured Reference อ้างอิงคอลัมน์ทั้งคอลัมน์ของตาราง เมื่อเพิ่มแถว ตารางขยาย สูตรก็รวมแถวใหม่ทันที'
+            },
+            {
+              q: 'ในคอลัมน์คำนวณของตาราง [@Qty] หมายถึงอะไร?',
+              options: [
+                'ผลรวมทั้งคอลัมน์ Qty',
+                'ค่า Qty ในแถวเดียวกับสูตร',
+                'หัวคอลัมน์ชื่อ Qty',
+                'ค่า Qty แถวสุดท้าย'
+              ],
+              answer: 1,
+              explain: 'เครื่องหมาย @ หมายถึง "แถวนี้" (This Row) จึงได้ค่าเฉพาะแถวเดียวกับที่เขียนสูตร'
+            },
+            {
+              q: 'ต้องการให้ Slicer 1 ตัวกรอง PivotTable 3 ตัวพร้อมกัน ต้องตั้งค่าที่ไหน?',
+              options: [
+                'Data Validation',
+                'คลิกขวา Slicer → Report Connections แล้วเลือก PivotTable ที่ต้องการ',
+                'Conditional Formatting',
+                'Page Layout → Print Titles'
+              ],
+              answer: 1,
+              explain: 'Report Connections ใช้เชื่อม Slicer กับหลาย PivotTable ที่มาจากข้อมูลชุดเดียวกัน'
+            }
+          ]
+        },
+
+        // ---------------- LEVEL 19 ----------------
+        {
+          id: 19,
+          level: 'ระดับ 19',
+          shortTitle: 'What-If: Goal Seek, Scenario, Data Table',
+          title: 'What-If Analysis — Goal Seek, Scenario Manager & Data Table สำหรับวางแผนการผลิต',
+          subtitle: 'ตอบคำถาม "ต้องทำวันละเท่าไรถึงทันเป้า?", "ถ้าเครื่องเสีย 2 วันจะเป็นอย่างไร?" และ "ROP ควรเป็นเท่าไรทุกกรณี?" ในไม่กี่คลิก',
+          theoryHtml:
+            '<div class="card">' +
+              '<h3>1. 3 เครื่องมือ What-If (แท็บ Data → What-If Analysis)</h3>' +
+              '<div class="table-wrap">' +
+                '<table class="std-table">' +
+                  '<thead><tr><th>เครื่องมือ</th><th>คำถามที่ตอบได้</th><th>ตั้งค่า</th></tr></thead>' +
+                  '<tbody>' +
+                    '<tr class="hl-row"><td><strong>Goal Seek</strong></td><td>"อยากได้ผลลัพธ์ X ต้องใส่ input เท่าไร?" (ย้อนกลับจากเป้า)</td><td>Set cell = ช่องผลลัพธ์, To value = เป้า, By changing cell = ช่อง input 1 ช่อง</td></tr>' +
+                    '<tr><td><strong>Scenario Manager</strong></td><td>เปรียบเทียบหลายชุดสมมติฐาน (Best / Base / Worst)</td><td>Add แต่ละ Scenario → Show สลับดู หรือ Summary สร้างตารางสรุป</td></tr>' +
+                    '<tr class="hl-row"><td><strong>Data Table</strong></td><td>ผลลัพธ์ของทุกคู่ค่า input 2 ตัวในตารางเดียว</td><td>ใส่สูตรที่มุมซ้ายบน ค่าแถว/คอลัมน์รอบๆ → Row/Column input cell</td></tr>' +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card card-highlight">' +
+              '<h3>2. สูตรวางแผนผลิตให้ทันเป้า (ใช้คู่กับ Goal Seek)</h3>' +
+              '<div class="code-block">' +
+                '<span class="comment">// ต้องผลิตเฉลี่ยวันละกี่ชิ้น (ปัดขึ้นเสมอ ห้ามขาด):</span><br>' +
+                '=ROUNDUP((เป้า - ผลิตแล้ว) / NETWORKDAYS(วันนี้, วันสิ้นเดือน, วันหยุด), 0)<br><br>' +
+                '<span class="comment">// ยอดคาดการณ์สิ้นเดือน (ช่องที่จะใช้เป็น Set cell ใน Goal Seek):</span><br>' +
+                '=ผลิตแล้ว + Output_ต่อวัน * วันทำงานที่เหลือ' +
+              '</div>' +
+              '<p style="margin-top:8px;">Goal Seek ให้คำตอบเป็นทศนิยมได้ (เช่น 342.86 ชิ้น/วัน) ในงานจริงต้อง <strong>ปัดขึ้นด้วย ROUNDUP</strong> เพื่อไม่ให้ขาดเป้า</p>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h3>3. ข้อควรรู้</h3>' +
+              '<ul class="list-clean">' +
+                '<li>Goal Seek ปรับได้ <strong>ทีละ 1 ช่อง</strong> และช่อง Set cell ต้องเป็น <strong>สูตร</strong> ที่อ้างถึงช่องนั้น ถ้าต้องปรับหลายตัวแปรพร้อมกันพร้อมเงื่อนไข ให้ใช้ <strong>Solver</strong> (Add-in)</li>' +
+                '<li>Goal Seek เปลี่ยนค่าในช่อง input <strong>จริงๆ</strong> — จดค่าเดิมไว้ก่อน หรือกด Cancel ถ้ายังไม่ต้องการเก็บผลลัพธ์</li>' +
+                '<li>Data Table คำนวณใหม่ทุกครั้งที่ไฟล์เปลี่ยน ถ้าไฟล์ช้า ตั้ง <strong>Formulas → Calculation Options → Automatic except for Data Tables</strong></li>' +
+              '</ul>' +
+            '</div>',
+          scenario: 'วันที่ 14 ธ.ค. หัวหน้าถามว่า "เดือนนี้เป้า 12,000 ชิ้น ตอนนี้ได้ 7,200 ต้องเดินไลน์วันละเท่าไร? ถ้าเพิ่ม OT วันเสาร์จะลดได้เท่าไร?" — ใช้สูตร ROUNDUP + NETWORKDAYS ตอบตัวเลขฐาน แล้วใช้ <strong>Scenario Manager</strong> เทียบ Best / Base / Worst ให้ดูในหน้าเดียว',
+          warning: 'NETWORKDAYS นับเฉพาะ จ.–ศ. ถ้าโรงงานทำงานวันเสาร์ ใช้ <code>NETWORKDAYS.INTL(start, end, 11, วันหยุด)</code> และอย่าลืมใส่ <strong>ช่วงวันหยุดนักขัตฤกษ์/วันหยุดบริษัท</strong> เป็นอาร์กิวเมนต์สุดท้าย ไม่งั้นจำนวนวันจะเกินจริง',
+          sandbox: {
+            isWhatIfLab: true,
+            columns: ['A', 'B'],
+            rows: [['', '']],
+            tasks: [
+              {
+                title: 'โจทย์ 19.1: Output ต่อวันที่ต้องการ',
+                instruction: 'พิมพ์สูตรในช่อง <strong>B5</strong> หา <strong>จำนวนที่ต้องผลิตต่อวัน</strong> = (เป้า <code>B2</code> − ผลิตแล้ว <code>B3</code>) ÷ วันที่เหลือ <code>B4</code> แล้ว <strong>ปัดขึ้น</strong> ด้วย <code>ROUNDUP(..., 0)</code>',
+                targetCell: 'B5',
+                placeholder: 'เช่น =ROUNDUP((B2-B3)/B4, 0)',
+                hint: '=ROUNDUP((B2-B3)/B4, 0)',
+                solution: '=ROUNDUP((B2-B3)/B4, 0)',
+                expectedValue: 400,
+                acceptFnGroups: [['ROUNDUP'], ['CEILING'], ['CEILING.MATH']],
+                columns: ['A', 'B'],
+                rows: [
+                  ['รายการ', 'ค่า'],
+                  ['เป้าทั้งเดือน (ชิ้น)', 12000],
+                  ['ผลิตแล้ว (ชิ้น)', 7200],
+                  ['วันทำงานที่เหลือ', 12],
+                  ['ต้องผลิต/วัน', '']
+                ]
+              },
+              {
+                title: 'โจทย์ 19.2: รวม NETWORKDAYS ในสูตรเดียว',
+                instruction: 'พิมพ์สูตรในช่อง <strong>B6</strong> หาจำนวนต่อวันโดยนับวันทำงานจริงจาก <code>NETWORKDAYS(B4, B5)</code> (14–31 ธ.ค. 2026) แทนการพิมพ์จำนวนวันเอง แล้วปัดขึ้นด้วย <code>ROUNDUP</code>',
+                targetCell: 'B6',
+                placeholder: 'เช่น =ROUNDUP((B2-B3)/NETWORKDAYS(B4,B5), 0)',
+                hint: 'NETWORKDAYS ได้ 14 วัน -> =ROUNDUP((B2-B3)/NETWORKDAYS(B4,B5), 0)',
+                solution: '=ROUNDUP((B2-B3)/NETWORKDAYS(B4,B5), 0)',
+                expectedValue: 343,
+                acceptFnGroups: [['ROUNDUP', 'NETWORKDAYS'], ['CEILING', 'NETWORKDAYS'], ['CEILING.MATH', 'NETWORKDAYS']],
+                columns: ['A', 'B'],
+                rows: [
+                  ['รายการ', 'ค่า'],
+                  ['เป้าทั้งเดือน (ชิ้น)', 12000],
+                  ['ผลิตแล้ว (ชิ้น)', 7200],
+                  ['วันเริ่ม', '2026-12-14'],
+                  ['วันสิ้นเดือน', '2026-12-31'],
+                  ['ต้องผลิต/วัน', '']
+                ]
+              }
+            ]
+          },
+          quiz: [
+            {
+              q: 'อยากรู้ว่า "ต้องผลิตวันละกี่ชิ้น" ถึงจะได้ยอดรวมสิ้นเดือนเท่ากับเป้า 12,000 ชิ้นพอดี ควรใช้เครื่องมือใด?',
+              options: ['Goal Seek', 'Remove Duplicates', 'Flash Fill', 'Text to Columns'],
+              answer: 0,
+              explain: 'Goal Seek ย้อนหาค่า input 1 ช่องที่ทำให้ช่องผลลัพธ์ (สูตร) เท่ากับค่าเป้าหมายที่กำหนด'
+            },
+            {
+              q: 'ต้องการเปรียบเทียบแผน 3 ชุด (Best / Base / Worst) ที่จำนวนวันทำงานและกำลังผลิตต่างกัน แล้วสรุปเป็นตารางเดียว ควรใช้อะไร?',
+              options: ['Goal Seek', 'Scenario Manager', 'Freeze Panes', 'Data Validation'],
+              answer: 1,
+              explain: 'Scenario Manager เก็บชุดค่าสมมติฐานหลายชุด สลับดูได้ และกด Summary เพื่อสร้างตารางเปรียบเทียบ'
+            },
+            {
+              q: 'Goal Seek คำนวณได้ 342.86 ชิ้น/วัน ในการวางแผนผลิตจริงควรใช้ตัวเลขใด?',
+              options: ['342 (ปัดลง)', '343 (ปัดขึ้น)', '340 (ปัดหลักสิบ)', '342.86 ตามเดิม'],
+              answer: 1,
+              explain: 'ต้องปัดขึ้นเสมอ (ROUNDUP) ถ้าปัดลง ยอดรวมจะขาดเป้าเล็กน้อยทุกวันจนสะสมเป็นยอดขาด'
+            }
+          ]
+        },
+
+        // ---------------- LEVEL 20 ----------------
+        {
+          id: 20,
+          level: 'ระดับ 20',
+          shortTitle: 'LET & LAMBDA สร้างฟังก์ชันเอง',
+          title: 'LET & LAMBDA — เขียนสูตรยาวให้อ่านง่าย และสร้างฟังก์ชันของตัวเอง',
+          subtitle: 'ตั้งชื่อตัวแปรในสูตร คำนวณซ้ำครั้งเดียว และห่อสูตรที่ใช้บ่อยเป็นฟังก์ชันชื่อของทีม เช่น =PACKQTY() ไม่ต้องใช้ VBA',
+          theoryHtml:
+            '<div class="card">' +
+              '<h3>1. LET — ตั้งชื่อตัวแปรในสูตร</h3>' +
+              '<p>สูตรยาวๆ ที่มีส่วนคำนวณซ้ำ (เช่น ค่าแรงต่อชั่วโมง ใช้ 3 ที่) อ่านยากและแก้ยาก <code>LET</code> ให้ตั้งชื่อค่าไว้ใช้ต่อในสูตรเดียวกัน:</p>' +
+              '<div class="code-block">' +
+                '=LET(ชื่อ1, ค่า1, [ชื่อ2, ค่า2, ...], สูตรคำนวณสุดท้าย)<br><br>' +
+                '<span class="comment">// ค่า OT: ตั้งชื่อ hourly ครั้งเดียวแล้วใช้ต่อ</span><br>' +
+                '=LET(hourly, B2/30/8, hourly*1.5*C2)<br><br>' +
+                '<span class="comment">// ROP + สถานะสั่งซื้อในสูตรเดียว</span><br>' +
+                '=LET(rop, B2*C2+D2, IF(E2&lt;=rop, "สั่งซื้อ", "พอ"))' +
+              '</div>' +
+              '<ul class="list-clean" style="margin-top:8px;">' +
+                '<li><strong>อ่านง่าย:</strong> เห็นชื่อ <code>rop</code> แทนที่จะเห็น <code>B2*C2+D2</code> ซ้ำหลายที่</li>' +
+                '<li><strong>เร็วขึ้น:</strong> ค่าที่ตั้งชื่อคำนวณแค่ครั้งเดียว แม้จะใช้หลายครั้ง</li>' +
+                '<li><strong>ชื่อห้ามซ้ำกับชื่อเซลล์</strong> เช่น <code>A1</code>, <code>QTY1</code> และห้ามมีเว้นวรรค</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="card card-highlight">' +
+              '<h3>2. LAMBDA — สร้างฟังก์ชันใหม่ของตัวเอง</h3>' +
+              '<div class="code-block">' +
+                '=LAMBDA(พารามิเตอร์1, พารามิเตอร์2, สูตร)<br><br>' +
+                '<span class="comment">// ทดลองเรียกใช้ทันทีในเซลล์ (ส่งค่าในวงเล็บท้าย):</span><br>' +
+                '=LAMBDA(qty, pack, CEILING(qty, pack))(B2, C2)' +
+              '</div>' +
+              '<p style="margin-top:10px;"><strong>ตั้งชื่อให้ใช้ได้ทั้งไฟล์:</strong> แท็บ <strong>Formulas → Name Manager → New</strong></p>' +
+              '<ul class="list-clean">' +
+                '<li>Name: <code>PACKQTY</code></li>' +
+                '<li>Refers to: <code>=LAMBDA(qty, pack, CEILING(qty, pack))</code></li>' +
+                '<li>จากนั้นใช้ได้ทุกชีต: <code>=PACKQTY(B2, C2)</code> เหมือนฟังก์ชันปกติ</li>' +
+              '</ul>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h3>3. ไอเดียฟังก์ชันของทีม (Custom Functions)</h3>' +
+              '<div class="table-wrap">' +
+                '<table class="std-table">' +
+                  '<thead><tr><th>ชื่อฟังก์ชัน</th><th>Refers to</th><th>ใช้ทำอะไร</th></tr></thead>' +
+                  '<tbody>' +
+                    '<tr><td><code>PACKQTY</code></td><td><code>=LAMBDA(qty, pack, CEILING(qty, pack))</code></td><td>ปัดยอดสั่งตาม Pack Size</td></tr>' +
+                    '<tr><td><code>ROP</code></td><td><code>=LAMBDA(use, lt, ss, use*lt+ss)</code></td><td>คำนวณจุดสั่งซื้อซ้ำ</td></tr>' +
+                    '<tr><td><code>OTPAY</code></td><td><code>=LAMBDA(salary, hrs, salary/30/8*1.5*hrs)</code></td><td>ค่า OT 1.5 เท่า (รายเดือน)</td></tr>' +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>',
+          scenario: 'ทีมวางแผนใช้สูตรปัดยอดสั่งซื้อตาม Pack Size ในหลายไฟล์ แต่ละคนเขียนไม่เหมือนกันจนตัวเลขไม่ตรงกัน — สร้าง <code>PACKQTY</code> ด้วย LAMBDA ไว้ใน Name Manager ของไฟล์ Template ทุกคนเรียก <code>=PACKQTY(ยอด, แพ็ก)</code> เหมือนกันหมด แก้สูตรที่เดียวทั้งไฟล์เปลี่ยนตาม',
+          warning: '<code>LET</code> ใช้ได้ใน Microsoft 365 และ Excel 2021 ขึ้นไป ส่วน <code>LAMBDA</code> ใช้ได้ใน Microsoft 365 และ Excel 2024 — ถ้าเปิดในเวอร์ชันเก่าจะขึ้น #NAME? และฟังก์ชัน LAMBDA ที่ตั้งชื่อไว้ จะใช้ได้เฉพาะในไฟล์ที่สร้างเท่านั้น (ต้องคัดลอก Name ไปไฟล์อื่นด้วย)',
+          sandbox: {
+            columns: ['A', 'B'],
+            rows: [['', '']],
+            tasks: [
+              {
+                title: 'โจทย์ 20.1: LET ค่า OT',
+                instruction: 'พิมพ์สูตรในช่อง <strong>D2</strong> ใช้ <code>LET</code> ตั้งชื่อ <code>hourly</code> = <code>B2/30/8</code> แล้วคำนวณ <code>hourly*1.5*C2</code>',
+                targetCell: 'D2',
+                placeholder: 'เช่น =LET(hourly, B2/30/8, hourly*1.5*C2)',
+                hint: '=LET(hourly, B2/30/8, hourly*1.5*C2)',
+                solution: '=LET(hourly, B2/30/8, hourly*1.5*C2)',
+                expectedValue: 600,
+                acceptFnGroups: [['LET']],
+                columns: ['A', 'B', 'C', 'D'],
+                rows: [
+                  ['พนักงาน', 'เงินเดือน', 'ชม. OT', 'ค่า OT'],
+                  ['สมชาย', 24000, 4, '']
+                ]
+              },
+              {
+                title: 'โจทย์ 20.2: LET + IF สถานะ ROP',
+                instruction: 'พิมพ์สูตรในช่อง <strong>F2</strong> ใช้ <code>LET</code> ตั้งชื่อ <code>rop</code> = <code>B2*C2+D2</code> แล้วถ้าสต็อก <code>E2</code> ≤ rop ให้แสดง <code>"สั่งซื้อ"</code> นอกนั้น <code>"พอ"</code>',
+                targetCell: 'F2',
+                placeholder: 'เช่น =LET(rop, B2*C2+D2, IF(E2<=rop, "สั่งซื้อ", "พอ"))',
+                hint: '=LET(rop, B2*C2+D2, IF(E2<=rop, "สั่งซื้อ", "พอ"))',
+                solution: '=LET(rop, B2*C2+D2, IF(E2<=rop, "สั่งซื้อ", "พอ"))',
+                expectedValue: 'สั่งซื้อ',
+                acceptFnGroups: [['LET']],
+                columns: ['A', 'B', 'C', 'D', 'E', 'F'],
+                rows: [
+                  ['พาร์ท', 'ใช้/วัน', 'Lead Time', 'Safety Stock', 'สต็อก', 'สถานะ'],
+                  ['P-801', 120, 5, 200, 750, '']
+                ]
+              },
+              {
+                title: 'โจทย์ 20.3: LAMBDA เรียกใช้ทันที',
+                instruction: 'พิมพ์สูตรในช่อง <strong>D2</strong> สร้าง <code>LAMBDA(qty, pack, CEILING(qty, pack))</code> แล้วส่งค่า <code>(B2, C2)</code> ต่อท้ายเพื่อทดลองเรียกใช้',
+                targetCell: 'D2',
+                placeholder: 'เช่น =LAMBDA(qty, pack, CEILING(qty, pack))(B2, C2)',
+                hint: '=LAMBDA(qty, pack, CEILING(qty, pack))(B2, C2)',
+                solution: '=LAMBDA(qty, pack, CEILING(qty, pack))(B2, C2)',
+                expectedValue: 120,
+                acceptFnGroups: [['LAMBDA']],
+                columns: ['A', 'B', 'C', 'D'],
+                rows: [
+                  ['พาร์ท', 'ยอดต้องการ', 'Pack Size', 'ยอดสั่ง'],
+                  ['P-901', 105, 20, '']
+                ]
+              },
+              {
+                title: 'โจทย์ 20.4: ใช้ฟังก์ชัน PACKQTY ที่ตั้งชื่อไว้',
+                instruction: 'ไฟล์นี้มี Name <code>PACKQTY</code> = <code>LAMBDA(qty, pack, CEILING(qty, pack))</code> อยู่ใน Name Manager แล้ว — พิมพ์สูตรในช่อง <strong>D3</strong> เรียก <code>PACKQTY</code> กับยอด <code>B3</code> และแพ็ก <code>C3</code>',
+                targetCell: 'D3',
+                placeholder: 'เช่น =PACKQTY(B3, C3)',
+                hint: 'เรียกเหมือนฟังก์ชันปกติ -> =PACKQTY(B3, C3)',
+                solution: '=PACKQTY(B3, C3)',
+                expectedValue: 264,
+                names: { PACKQTY: '=LAMBDA(qty, pack, CEILING(qty, pack))' },
+                acceptFnGroups: [['PACKQTY']],
+                columns: ['A', 'B', 'C', 'D'],
+                rows: [
+                  ['พาร์ท', 'ยอดต้องการ', 'Pack Size', 'ยอดสั่ง (PACKQTY)'],
+                  ['P-901', 105, 20, 120],
+                  ['P-902', 250, 24, '']
+                ]
+              }
+            ]
+          },
+          quiz: [
+            {
+              q: 'สูตร =LET(x, 10, y, x*2, x+y) ได้ผลลัพธ์เท่าไร?',
+              options: ['10', '20', '30', '#NAME?'],
+              answer: 2,
+              explain: 'x = 10, y = x*2 = 20 แล้วคำนวณ x + y = 30'
+            },
+            {
+              q: 'ต้องการให้ทุกชีตในไฟล์เรียกใช้ =PACKQTY(B2, C2) ได้ ต้องสร้าง LAMBDA ไว้ที่ไหน?',
+              options: [
+                'พิมพ์ไว้ในเซลล์ A1 ของชีตแรก',
+                'Formulas → Name Manager → New แล้วใส่ LAMBDA ในช่อง Refers to',
+                'Data → Data Validation',
+                'File → Options → Add-ins'
+              ],
+              answer: 1,
+              explain: 'การตั้งชื่อใน Name Manager ทำให้ LAMBDA กลายเป็นฟังก์ชันที่เรียกใช้ได้ทั้งไฟล์'
+            },
+            {
+              q: 'ข้อใดเป็นชื่อตัวแปรใน LET ที่ใช้ไม่ได้?',
+              options: ['hourly', 'rop', 'A1', 'total_qty'],
+              answer: 2,
+              explain: 'ชื่อตัวแปรห้ามซ้ำกับชื่อเซลล์ เช่น A1 เพราะ Excel จะสับสนกับการอ้างอิงเซลล์'
+            }
+          ]
         }
       ];
 
@@ -3144,7 +4022,7 @@
       // 3. CHEAT SHEET DATA
       // =========================================
       var CHEAT_CATEGORIES = [
-        'ทั้งหมด', 'คำนวณพื้นฐาน', 'SUBTOTAL', 'เงื่อนไข', 'ค้นหาข้อมูล', 'ข้อความ', 'วันที่และเวลา', 'Production Control', 'สูตรลับสายโปร', 'คีย์ลัด'
+        'ทั้งหมด', 'คำนวณพื้นฐาน', 'SUBTOTAL', 'เงื่อนไข', 'ค้นหาข้อมูล', 'ข้อความ', 'วันที่และเวลา', 'Production Control', 'สูตรลับสายโปร', 'Dynamic Array', 'Power Query', 'คลังสินค้า', 'Table & Dashboard', 'What-If', 'LET & LAMBDA', 'คีย์ลัด'
       ];
 
       var CHEAT_SHEET = [
@@ -3208,6 +4086,41 @@
         { cat: 'สูตรลับสายโปร', code: '=CHOOSE(B2, "กะเช้า", "กะบ่าย", "กะดึก")', desc: 'เลือกคำตอบตามลำดับเลข 1, 2, 3... สั้นและสะอาดกว่าเขียน IF ซ้อนกัน' },
         { cat: 'สูตรลับสายโปร', code: '=FORMULATEXT(B2)', desc: 'ดึงสูตรที่เขียนอยู่ในเซลล์อื่นมาแสดงเป็นข้อความ เพื่อทำคู่มือ Audit ไฟล์' },
 
+        { cat: 'Dynamic Array', code: '=FILTER(A2:A500, B2:B500<C2:C500, "ไม่มีรายการ")', desc: 'ดึงรายการที่สต็อกต่ำกว่า ROP ออกมาเป็นรายการใหม่ (Spill) อัปเดตเองเมื่อข้อมูลเปลี่ยน' },
+        { cat: 'Dynamic Array', code: '=FILTER(A2:C20, (B2:B20="Zone A")*(C2:C20<100))', desc: 'FILTER หลายเงื่อนไข: * = และ (AND), + = หรือ (OR)' },
+        { cat: 'Dynamic Array', code: '=SORT(UNIQUE(B2:B50))', desc: 'รายชื่อไม่ซ้ำ เรียง ก-ฮ / A-Z ในสูตรเดียว' },
+        { cat: 'Dynamic Array', code: '=SORT(A2:B6, 2, -1)', desc: 'เรียงตารางตามคอลัมน์ที่ 2 จากมากไปน้อย' },
+        { cat: 'Dynamic Array', code: '=XLOOKUP(1, (A2:A6=E2)*(B2:B6=F2), C2:C6)', desc: 'XLOOKUP 2 เงื่อนไข (รหัส + ซัพพลายเออร์) ไม่ต้องสร้างคอลัมน์ช่วย' },
+        { cat: 'Dynamic Array', code: '=COUNTA(E2#)', desc: 'อ้างอิงผลลัพธ์ Spill ทั้งชุดด้วยเครื่องหมาย #' },
+
+        { cat: 'Power Query', code: 'Data → Get Data → From Text/CSV', desc: 'นำเข้าไฟล์ Export จากระบบเข้า Power Query Editor' },
+        { cat: 'Power Query', code: 'Remove Top Rows / Use First Row as Headers', desc: 'ลบหัวรายงานจากระบบ แล้วยกแถวแรกเป็นชื่อคอลัมน์' },
+        { cat: 'Power Query', code: 'Split Column → By Delimiter', desc: 'แยก รหัส|ชื่อ หรือ A-01-03 ออกเป็นหลายคอลัมน์' },
+        { cat: 'Power Query', code: 'Get Data → From Folder → Combine', desc: 'รวมไฟล์รายเดือนทั้งโฟลเดอร์เป็นตารางเดียว' },
+        { cat: 'Power Query', code: 'Ctrl + Alt + F5', desc: 'Refresh All อัปเดตทุก Query/Pivot ในไฟล์' },
+
+        { cat: 'คลังสินค้า', code: '=SUM($C$2:C2)/SUM($C$2:$C$7)', desc: '% มูลค่าสะสม สำหรับ ABC Analysis (เรียงมาก→น้อยก่อน)' },
+        { cat: 'คลังสินค้า', code: '=IF(D2<=80%, "A", IF(D2<=95%, "B", "C"))', desc: 'จัดกลุ่ม A / B / C ตาม % สะสม' },
+        { cat: 'คลังสินค้า', code: '=B2/AVERAGE(C2, D2)', desc: 'Inventory Turnover = ต้นทุนขาย ÷ สต็อกเฉลี่ย' },
+        { cat: 'คลังสินค้า', code: '=365/E2', desc: 'Days of Inventory (DIO) จากค่า Turnover' },
+        { cat: 'คลังสินค้า', code: '=$F$2-B2', desc: 'Stock Aging: อายุล็อตเป็นวัน (F2 = วันที่รายงาน)' },
+        { cat: 'คลังสินค้า', code: '=SUMPRODUCT(--(B2:B6=C2:C6))/COUNTA(A2:A6)', desc: 'Cycle Count Accuracy: % รายการที่นับตรงกับระบบ' },
+
+        { cat: 'Table & Dashboard', code: '=SUM(tblStock[Qty])', desc: 'รวมทั้งคอลัมน์ของตาราง แถวใหม่ถูกนับอัตโนมัติ' },
+        { cat: 'Table & Dashboard', code: '=SUMIFS(tblStock[Value], tblStock[Zone], "A")', desc: 'SUMIFS ด้วยชื่อคอลัมน์ อ่านสูตรเข้าใจทันที' },
+        { cat: 'Table & Dashboard', code: '=[@Qty]*[@UnitCost]', desc: 'Calculated Column: คำนวณจากค่าในแถวเดียวกัน เติมทั้งคอลัมน์ให้เอง' },
+        { cat: 'Table & Dashboard', code: 'Slicer → Report Connections', desc: 'ให้ Slicer ตัวเดียวกรองหลาย PivotTable พร้อมกัน' },
+
+        { cat: 'What-If', code: 'Data → What-If Analysis → Goal Seek', desc: 'ย้อนหาค่า input 1 ช่องที่ทำให้ผลลัพธ์ได้ตามเป้า' },
+        { cat: 'What-If', code: '=ROUNDUP((B2-B3)/NETWORKDAYS(B4, B5), 0)', desc: 'ต้องผลิตวันละกี่ชิ้นให้ทันเป้า (ปัดขึ้นเสมอ)' },
+        { cat: 'What-If', code: 'Scenario Manager → Summary', desc: 'เปรียบเทียบแผน Best / Base / Worst ในตารางเดียว' },
+        { cat: 'What-If', code: 'Data Table (Row/Column input cell)', desc: 'ตารางผลลัพธ์ทุกคู่ค่า input 2 ตัว เช่น ROP ตาม Lead Time × ยอดใช้' },
+
+        { cat: 'LET & LAMBDA', code: '=LET(hourly, B2/30/8, hourly*1.5*C2)', desc: 'ตั้งชื่อตัวแปรในสูตร คำนวณครั้งเดียวใช้ได้หลายที่' },
+        { cat: 'LET & LAMBDA', code: '=LET(rop, B2*C2+D2, IF(E2<=rop, "สั่งซื้อ", "พอ"))', desc: 'ROP + สถานะสั่งซื้อในสูตรเดียว' },
+        { cat: 'LET & LAMBDA', code: '=LAMBDA(qty, pack, CEILING(qty, pack))(B2, C2)', desc: 'ทดลองฟังก์ชัน LAMBDA ในเซลล์ก่อนนำไปตั้งชื่อ' },
+        { cat: 'LET & LAMBDA', code: 'Name Manager: PACKQTY = LAMBDA(qty, pack, CEILING(qty, pack))', desc: 'ตั้งชื่อ LAMBDA แล้วเรียก =PACKQTY(B2, C2) ได้ทั้งไฟล์' },
+
         { cat: 'คีย์ลัด', code: 'Ctrl + ลูกศร / Ctrl + Shift + ลูกศร', desc: 'กระโดดไปขอบสุดตาราง / ลากคลุมถึงขอบสุดตาราง' },
         { cat: 'คีย์ลัด', code: 'Ctrl + E', desc: 'Flash Fill แยกหรือเติมรูปแบบข้อความอัตโนมัติ' },
         { cat: 'คีย์ลัด', code: 'Ctrl + T', desc: 'แปลงช่วงข้อมูลเป็น Excel Table อัจฉริยะ' },
@@ -3250,7 +4163,14 @@
       }
 
       function getRangeMatrix(rangeStr, rows, filterOpts) {
-        var parts = String(rangeStr).split(':');
+        var rsTrim = String(rangeStr).trim();
+        // Not a plain A1 / A1:B5 / A:A reference -> evaluate as an array expression (dynamic arrays)
+        if (!/^\$?[A-Z]+\$?\d*(:\$?[A-Z]+\$?\d*)?$/i.test(rsTrim)) {
+          var arrRes = evalArrayExpr(rsTrim, rows);
+          if (arrRes.error) return [[arrRes.error]];
+          return toMatrix(arrRes.value);
+        }
+        var parts = rsTrim.split(':');
         if (parts.length !== 2) {
           var single = getCellVal(rangeStr, rows);
           return [[single]];
@@ -3540,6 +4460,21 @@
         }
 
         // 5. Top-level Function Call
+        // 4b. Inline LAMBDA call: =LAMBDA(x, y, body)(arg1, arg2)
+        var lamM = expr.match(/^LAMBDA\s*\(/i);
+        if (lamM) {
+          var lamClose = findClosingParen(expr, lamM[0].length - 1);
+          if (lamClose === -1) return { error: 'รูปแบบสูตรไม่ถูกต้อง ลองกดปุ่ม "ดูคำใบ้" นะครับ' };
+          var lamRest = expr.slice(lamClose + 1).trim();
+          var lamDef = expr.slice(lamM[0].length, lamClose);
+          if (lamRest === '') {
+            return { error: '#CALC! (LAMBDA ต้องส่งค่าเข้าไปด้วย เช่น =LAMBDA(x, x*2)(B2) หรือตั้งชื่อไว้ใน Name Manager)' };
+          }
+          if (lamRest[0] === '(' && findClosingParen(lamRest, 0) === lamRest.length - 1) {
+            return applyLambda(lamDef, splitTopLevel(lamRest.slice(1, -1), ','), rows, rowMeta);
+          }
+        }
+
         // Only treat as a single call when the opening "(" is closed by the LAST character,
         // so =SUM(B2:B3)+SUM(C2:C3) goes to the arithmetic parser instead of being misread as one SUM.
         var fnMatch = isWholeFunctionCall(expr) ? expr.match(/^([A-Z][A-Z0-9_.]*)\((.*)\)$/i) : null;
@@ -3555,6 +4490,82 @@
 
           if (fn === 'TODAY') {
             return { value: formatExcelDate(new Date()) };
+          }
+
+          // Named LAMBDA from Name Manager (simulated per task)
+          if (currentSheetCtx.names && currentSheetCtx.names[fn]) {
+            var nmDef = String(currentSheetCtx.names[fn]).trim().replace(/^=/, '');
+            var nmM = nmDef.match(/^LAMBDA\s*\((.*)\)$/i);
+            if (!nmM) return { error: '#NAME?' };
+            return applyLambda(nmM[1], args, rows, rowMeta);
+          }
+
+          if (fn === 'LET') {
+            if (args.length < 3 || args.length % 2 === 0) return { error: '#VALUE! (LET ต้องมี ชื่อ, ค่า, ... และสูตรคำนวณสุดท้าย)' };
+            var letArgs = args.slice();
+            for (var lk = 0; lk < letArgs.length - 1; lk += 2) {
+              var letName = letArgs[lk].trim();
+              if (!/^[A-Z_\u0E00-\u0E7F][A-Z0-9_.\u0E00-\u0E7F]*$/i.test(letName) || /^[A-Z]{1,3}\d+$/i.test(letName)) {
+                return { error: '#NAME? (ตั้งชื่อตัวแปร "' + letName + '" ไม่ได้ ห้ามซ้ำกับชื่อเซลล์ เช่น A1)' };
+              }
+              for (var lj = lk + 1; lj < letArgs.length; lj++) {
+                if (lj === lk + 1) continue;
+                letArgs[lj] = substituteName(letArgs[lj], letName, '(' + letArgs[lk + 1] + ')');
+              }
+            }
+            return evalExpr(letArgs[letArgs.length - 1], rows, rowMeta);
+          }
+
+          if (fn === 'IFS' && args.length >= 2) {
+            for (var ifk = 0; ifk + 1 < args.length; ifk += 2) {
+              if (evalCondition(args[ifk], rows, rowMeta)) return valOf(args[ifk + 1]);
+            }
+            return { error: '#N/A' };
+          }
+
+          if (fn === 'FILTER' && args.length >= 2) {
+            var fMat = getRangeMatrix(args[0], rows);
+            var fInc = getRangeFlat(args[1], rows);
+            if (fInc.length !== fMat.length) {
+              return { error: '#VALUE! (ช่วงเงื่อนไขต้องมีจำนวนแถวเท่ากับช่วงข้อมูล)' };
+            }
+            var fOut = [];
+            for (var fr = 0; fr < fMat.length; fr++) {
+              var fv = fInc[fr];
+              if (typeof fv === 'string' && /^#/.test(fv)) return { error: fv };
+              if (fv === true || (typeof fv === 'number' && fv !== 0)) fOut.push(fMat[fr]);
+            }
+            if (!fOut.length) {
+              if (args[2] !== undefined) return valOf(args[2]);
+              return { error: '#CALC! (ไม่พบข้อมูลที่ตรงเงื่อนไข — ใส่ข้อความสำรองเป็นอาร์กิวเมนต์ที่ 3 ได้)' };
+            }
+            return { value: fOut };
+          }
+
+          if (fn === 'UNIQUE' && args.length >= 1) {
+            var uMat = getRangeMatrix(args[0], rows);
+            var uSeen = {};
+            var uOut = [];
+            for (var ur = 0; ur < uMat.length; ur++) {
+              var uKey = uMat[ur].map(function (x) { return String(x).trim().toLowerCase(); }).join('\u0001');
+              if (!uSeen[uKey]) {
+                uSeen[uKey] = true;
+                uOut.push(uMat[ur]);
+              }
+            }
+            return { value: uOut };
+          }
+
+          if (fn === 'SORT' && args.length >= 1) {
+            var sMat = getRangeMatrix(args[0], rows).slice();
+            var sIdx = args[1] !== undefined && args[1].trim() !== '' ? parseInt(valOf(args[1]).value, 10) - 1 : 0;
+            var sOrd = args[2] !== undefined && args[2].trim() !== '' ? Number(valOf(args[2]).value) : 1;
+            if (isNaN(sIdx) || sIdx < 0 || (sMat[0] && sIdx >= sMat[0].length)) return { error: '#VALUE! (sort_index เกินจำนวนคอลัมน์)' };
+            sMat.sort(function (ra, rb) {
+              var c = compareExcelValues(ra[sIdx], rb[sIdx]);
+              return sOrd === -1 ? -c : c;
+            });
+            return { value: sMat };
           }
 
           if (fn === 'SUM' || fn === 'AVERAGE' || fn === 'MIN' || fn === 'MAX' || fn === 'COUNT' || fn === 'COUNTA') {
@@ -4234,6 +5245,279 @@
         return result;
       }
 
+      // ---------- Dynamic array helpers ----------
+      var currentSheetCtx = { tables: null, names: null, targetRow: 0 };
+
+      function toMatrix(v) {
+        if (Array.isArray(v)) {
+          if (!v.length) return [];
+          return Array.isArray(v[0]) ? v : v.map(function (x) { return [x]; });
+        }
+        return [[v]];
+      }
+
+      function flattenMatrix(m) {
+        var out = [];
+        toMatrix(m).forEach(function (r) { r.forEach(function (x) { out.push(x); }); });
+        return out;
+      }
+
+      // Excel-like ordering: numbers < text < booleans; text compares case-insensitively
+      function compareExcelValues(a, b) {
+        function rank(v) {
+          if (typeof v === 'number') return 0;
+          if (typeof v === 'boolean') return 2;
+          return 1;
+        }
+        var sa = typeof a === 'string' ? dateToSerial(a) : null;
+        var sb2 = typeof b === 'string' ? dateToSerial(b) : null;
+        if (sa !== null) a = sa;
+        if (sb2 !== null) b = sb2;
+        if (a === '' && typeof b === 'number') a = 0;
+        if (b === '' && typeof a === 'number') b = 0;
+        var ra = rank(a), rb = rank(b);
+        if (ra !== rb) return ra - rb;
+        if (ra === 0) return a === b ? 0 : (a < b ? -1 : 1);
+        if (ra === 2) return (a === b) ? 0 : (a ? 1 : -1);
+        return String(a).toLowerCase().localeCompare(String(b).toLowerCase(), 'th');
+      }
+
+      // Replace a LET/LAMBDA name (outside quotes) with replacement text
+      function substituteName(text, name, replacement) {
+        var esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var rx = new RegExp('(^|[^A-Za-z0-9_.$\\u0E00-\\u0E7F])(' + esc + ')(?![A-Za-z0-9_.(\\u0E00-\\u0E7F])', 'gi');
+        var parts = String(text).split('"');
+        for (var i = 0; i < parts.length; i += 2) {
+          parts[i] = parts[i].replace(rx, function (m, pre) { return pre + replacement; });
+        }
+        return parts.join('"');
+      }
+
+      function applyLambda(defInner, callArgs, rows, rowMeta) {
+        var lp = splitTopLevel(defInner, ',');
+        if (lp.length < 1) return { error: '#VALUE!' };
+        var body = lp[lp.length - 1];
+        var params = lp.slice(0, -1).map(function (x) { return x.trim(); });
+        if (callArgs.length !== params.length) {
+          return { error: '#VALUE! (LAMBDA ต้องการ ' + params.length + ' ค่า แต่ส่งมา ' + callArgs.length + ' ค่า)' };
+        }
+        for (var i = 0; i < params.length; i++) {
+          body = substituteName(body, params[i], '(' + callArgs[i] + ')');
+        }
+        return evalExpr(body, rows, rowMeta);
+      }
+
+      // Structured references: tblStock[Qty] -> C2:C6, [@Qty] / tblStock[@Qty] -> C{current row}
+      function expandStructuredRefs(formula, tables, targetRow) {
+        if (!tables) return { value: formula };
+        var names = Object.keys(tables);
+        var err = null;
+        var parts = String(formula).split('"');
+        for (var i = 0; i < parts.length; i += 2) {
+          parts[i] = parts[i].replace(/([A-Za-z_][A-Za-z0-9_]*)?\[(@?)([^\[\]]+)\]/g, function (m, tName, at, colName) {
+            var tbl = null, key = tName;
+            if (tName) {
+              for (var n = 0; n < names.length; n++) {
+                if (names[n].toLowerCase() === tName.toLowerCase()) { tbl = tables[names[n]]; key = names[n]; }
+              }
+            } else {
+              tbl = tables[names[0]];
+            }
+            if (!tbl) { err = err || ('#REF! (ไม่พบตารางชื่อ ' + tName + ')'); return m; }
+            var colKey = null;
+            Object.keys(tbl.cols).forEach(function (c) { if (c.toLowerCase() === colName.trim().toLowerCase()) colKey = c; });
+            if (!colKey) { err = err || ('#REF! (ไม่พบคอลัมน์ ' + colName + ' ในตาราง ' + key + ')'); return m; }
+            var col = tbl.cols[colKey];
+            if (at) {
+              if (!targetRow || targetRow < tbl.firstRow || targetRow > tbl.lastRow) {
+                err = err || '#VALUE! ([@...] ใช้ได้เฉพาะในแถวของตารางเท่านั้น)';
+                return m;
+              }
+              return col + targetRow;
+            }
+            return col + tbl.firstRow + ':' + col + tbl.lastRow;
+          });
+        }
+        if (err) return { error: err };
+        return { value: parts.join('"') };
+      }
+
+      // Array-aware evaluator (comparison, &, + - * / ^, %, unary) with element-wise broadcasting
+      function evalArrayExpr(expr, rows) {
+        var src = String(expr);
+        var pos = 0;
+        function XL(msg) { this.xl = msg; }
+        function fail(msg) { throw new XL(msg); }
+        function skipWs() { while (pos < src.length && /\s/.test(src[pos])) pos++; }
+        function isArr(v) { return Array.isArray(v); }
+
+        function broadcast(a, b, f) {
+          if (!isArr(a) && !isArr(b)) return f(a, b);
+          var A = isArr(a) ? toMatrix(a) : null;
+          var B = isArr(b) ? toMatrix(b) : null;
+          var R = A ? A.length : B.length;
+          var C = A ? A[0].length : B[0].length;
+          if (A && B) {
+            if (A.length === 1 && A[0].length === 1) { A = null; a = toMatrix(a)[0][0]; R = B.length; C = B[0].length; }
+            else if (B.length === 1 && B[0].length === 1) { B = null; b = toMatrix(b)[0][0]; }
+            else if (A.length !== B.length || A[0].length !== B[0].length) fail('#VALUE! (ขนาดช่วงข้อมูลไม่เท่ากัน)');
+          }
+          var out = [];
+          for (var i = 0; i < R; i++) {
+            var row = [];
+            for (var j = 0; j < C; j++) row.push(f(A ? A[i][j] : a, B ? B[i][j] : b));
+            out.push(row);
+          }
+          return out;
+        }
+        function mapUnary(v, f) { return isArr(v) ? toMatrix(v).map(function (r) { return r.map(f); }) : f(v); }
+        function num(v) {
+          var r = toNumberForMath(v);
+          if (r.error) fail(r.error);
+          return r.value;
+        }
+        function cmp(op) {
+          return function (a, b) {
+            if (typeof a === 'string' && /^#/.test(a)) fail(a);
+            if (typeof b === 'string' && /^#/.test(b)) fail(b);
+            var c = compareExcelValues(a, b);
+            if (op === '=') return c === 0;
+            if (op === '<>') return c !== 0;
+            if (op === '<') return c < 0;
+            if (op === '>') return c > 0;
+            if (op === '<=') return c <= 0;
+            return c >= 0;
+          };
+        }
+
+        function primary() {
+          skipWs();
+          if (pos >= src.length) fail('รูปแบบสูตรไม่ถูกต้อง');
+          var ch = src[pos];
+          var rest = src.slice(pos);
+          var m;
+          if (ch === '(') {
+            var close = findClosingParen(src, pos);
+            if (close === -1) fail('รูปแบบสูตรไม่ถูกต้อง');
+            var inner = evalArrayExpr(src.slice(pos + 1, close), rows);
+            pos = close + 1;
+            if (inner.error) fail(inner.error);
+            return inner.value;
+          }
+          if (ch === '"') {
+            var endQ = src.indexOf('"', pos + 1);
+            if (endQ === -1) fail('รูปแบบสูตรไม่ถูกต้อง');
+            var sv = src.slice(pos + 1, endQ);
+            pos = endQ + 1;
+            return sv;
+          }
+          if ((m = rest.match(/^\d+(\.\d+)?/))) { pos += m[0].length; return Number(m[0]); }
+          if ((m = rest.match(/^(TRUE|FALSE)\b(?!\s*\()/i))) { pos += m[0].length; return m[0].toUpperCase() === 'TRUE'; }
+          if ((m = rest.match(/^[A-Z][A-Z0-9_.]*\(/i))) {
+            var fClose = findClosingParen(src, pos + m[0].length - 1);
+            if (fClose === -1) fail('รูปแบบสูตรไม่ถูกต้อง');
+            var fr = evalExpr(src.slice(pos, fClose + 1), rows, null);
+            pos = fClose + 1;
+            if (fr.error) fail(fr.error);
+            return fr.value;
+          }
+          if ((m = rest.match(/^\$?[A-Z]+\$?\d+:\$?[A-Z]+\$?\d+/i)) || (m = rest.match(/^\$?[A-Z]+:\$?[A-Z]+/i))) {
+            pos += m[0].length;
+            return getRangeMatrix(m[0], rows);
+          }
+          if ((m = rest.match(/^\$?[A-Z]+\$?\d+/i))) { pos += m[0].length; return getCellVal(m[0], rows); }
+          fail('รูปแบบสูตรไม่ถูกต้อง');
+        }
+        function postfix() {
+          var v = primary();
+          skipWs();
+          while (src[pos] === '%') { pos++; v = mapUnary(v, function (x) { return num(x) / 100; }); skipWs(); }
+          return v;
+        }
+        function unary() {
+          skipWs();
+          if (src[pos] === '-' || src[pos] === '+') {
+            var neg = src[pos] === '-';
+            pos++;
+            var u = unary();
+            return mapUnary(u, function (x) { return neg ? -num(x) : num(x); });
+          }
+          return postfix();
+        }
+        function power() {
+          var l = unary(); skipWs();
+          while (src[pos] === '^') { pos++; var r = unary(); l = broadcast(l, r, function (a, b) { return Math.pow(num(a), num(b)); }); skipWs(); }
+          return l;
+        }
+        function term() {
+          var l = power(); skipWs();
+          while (src[pos] === '*' || src[pos] === '/') {
+            var op = src[pos++];
+            var r = power();
+            l = broadcast(l, r, function (a, b) {
+              var x = num(a), y = num(b);
+              if (op === '/' && y === 0) fail('#DIV/0!');
+              return op === '*' ? x * y : x / y;
+            });
+            skipWs();
+          }
+          return l;
+        }
+        function sum() {
+          var l = term(); skipWs();
+          while (src[pos] === '+' || src[pos] === '-') {
+            var op = src[pos++];
+            var r = term();
+            l = broadcast(l, r, function (a, b) { return op === '+' ? num(a) + num(b) : num(a) - num(b); });
+            skipWs();
+          }
+          return l;
+        }
+        function concat() {
+          var l = sum(); skipWs();
+          while (src[pos] === '&') { pos++; var r = sum(); l = broadcast(l, r, function (a, b) { return String(a) + String(b); }); skipWs(); }
+          return l;
+        }
+        function comparison() {
+          var l = concat(); skipWs();
+          var m = src.slice(pos).match(/^(<=|>=|<>|<|>|=)/);
+          if (m) {
+            pos += m[0].length;
+            var r = concat();
+            l = broadcast(l, r, cmp(m[0]));
+            skipWs();
+          }
+          return l;
+        }
+
+        try {
+          var result = comparison();
+          skipWs();
+          if (pos < src.length) fail('รูปแบบสูตรไม่ถูกต้อง');
+          return { value: result };
+        } catch (e) {
+          if (e instanceof XL) return { error: e.xl };
+          return { error: '#VALUE!' };
+        }
+      }
+
+      function formatCellValue(v, fmt) {
+        if (typeof v === 'number') {
+          if (fmt === 'percent') return (Math.round(v * 10000) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%';
+          return v.toLocaleString('en-US', { maximumFractionDigits: 10 });
+        }
+        if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+        return String(v === null || v === undefined ? '' : v);
+      }
+
+      function setSheetCtx(task, sb, tp) {
+        currentSheetCtx = {
+          tables: (task && task.tables) || (sb && sb.tables) || null,
+          names: (task && task.names) || (sb && sb.names) || null,
+          targetRow: tp ? tp.row + 1 : 0
+        };
+      }
+
       function stripQuotedText(s) {
         return String(s).replace(/"[^"]*"/g, '""');
       }
@@ -4253,7 +5537,7 @@
       // Returns '' when the formula is an acceptable way to solve the task, otherwise a Thai explanation (HTML)
       function checkFormulaMethod(formula, task) {
         var body = stripQuotedText(formula).replace(/[A-Z][A-Z0-9_.]*\s*\(/gi, '(');
-        var hasRef = /\$?[A-Z]+\$?\d+|\$?[A-Z]+:\$?[A-Z]+/i.test(body);
+        var hasRef = /\$?[A-Z]+\$?\d+|\$?[A-Z]+:\$?[A-Z]+|\[@?[^\]]+\]/i.test(body);
         if (!hasRef) {
           return 'สูตรนี้พิมพ์ตัวเลข/คำตอบลงไปตรงๆ ลองอ้างอิงเซลล์ในตาราง (เช่น B2, C2) เพื่อให้สูตรคำนวณใหม่เองเมื่อข้อมูลเปลี่ยน';
         }
@@ -4284,6 +5568,11 @@
         var raw = String(formulaStr || '').trim();
         if (!raw.startsWith('=')) {
           return { error: 'สูตร Excel ต้องขึ้นต้นด้วยเครื่องหมาย = เสมอ' };
+        }
+        if (currentSheetCtx.tables) {
+          var sr = expandStructuredRefs(raw, currentSheetCtx.tables, currentSheetCtx.targetRow);
+          if (sr.error) return sr;
+          raw = sr.value;
         }
         return evalExpr(raw, rows, rowMeta);
       }
@@ -4327,7 +5616,7 @@
 
       function renderSidebar() {
         var navEl = document.getElementById('sidebar-nav');
-        var html = '<div class="nav-section-label">บทเรียนทั้งหมด 14 ระดับ</div>';
+        var html = '<div class="nav-section-label">บทเรียนทั้งหมด ' + LESSONS.length + ' ระดับ</div>';
         for (var i = 0; i < LESSONS.length; i++) {
           var l = LESSONS[i];
           var isDone = state.completedLessons.indexOf(l.id) !== -1;
@@ -4634,6 +5923,200 @@
         );
       }
 
+      // ---------- Level 16: Power Query step simulator ----------
+      var PQ_STEPS = [
+        { name: 'Removed Top Rows', th: 'ลบ 2 แถวบนที่เป็นหัวรายงาน', m: '= Table.Skip(Source, 2)' },
+        { name: 'Promoted Headers', th: 'ใช้แถวแรกเป็นหัวคอลัมน์ (Use First Row as Headers)', m: '= Table.PromoteHeaders(#"Removed Top Rows")' },
+        { name: 'Removed Blank Rows', th: 'ลบแถวว่าง (Remove Blank Rows)', m: '= Table.SelectRows(..., each not List.IsEmpty(List.RemoveMatchingItems(Record.FieldValues(_), {"", null})))' },
+        { name: 'Split Column by Delimiter', th: 'แยกคอลัมน์ PART_NO|DESC ด้วยตัวคั่น "|"', m: '= Table.SplitColumn(..., "PART_NO|DESC", Splitter.SplitTextByDelimiter("|"), {"PART_NO", "DESC"})' },
+        { name: 'Trimmed Text', th: 'ตัดช่องว่างหน้า-หลัง (Format → Trim)', m: '= Table.TransformColumns(..., {}, Text.Trim)' },
+        { name: 'Changed Type', th: 'เปลี่ยนชนิดข้อมูล QTY เป็นตัวเลข (Whole Number)', m: '= Table.TransformColumnTypes(..., {{"QTY", Int64.Type}})' },
+        { name: 'Removed Duplicates', th: 'ลบแถวซ้ำ (Remove Duplicates)', m: '= Table.Distinct(#"Changed Type")' }
+      ];
+
+      function pqApplySteps(raw, n) {
+        var t = raw.map(function (r) { return r.slice(); });
+        var hasHeader = false;
+        if (n >= 1) t = t.slice(2);
+        if (n >= 2) hasHeader = true;
+        if (n >= 3) {
+          t = t.filter(function (r, i) {
+            if (hasHeader && i === 0) return true;
+            return r.some(function (x) { return String(x).trim() !== ''; });
+          });
+        }
+        if (n >= 4) {
+          t = t.map(function (r, i) {
+            var parts = String(r[0]).split('|');
+            if (hasHeader && i === 0) return ['PART_NO', 'DESC'].concat(r.slice(1));
+            return [parts[0], parts.length > 1 ? parts.slice(1).join('|') : ''].concat(r.slice(1));
+          });
+        }
+        if (n >= 5) t = t.map(function (r) { return r.map(function (x) { return typeof x === 'string' ? x.trim() : x; }); });
+        if (n >= 6) {
+          var qi = t[0].indexOf('QTY');
+          t = t.map(function (r, i) {
+            if (i === 0 || qi === -1) return r;
+            var c = r.slice();
+            var nv = Number(String(c[qi]).replace(/,/g, ''));
+            c[qi] = isNaN(nv) ? 'Error' : nv;
+            return c;
+          });
+        }
+        if (n >= 7) {
+          var seen = {};
+          t = t.filter(function (r, i) {
+            if (i === 0) return true;
+            var k = r.join('\u0001');
+            if (seen[k]) return false;
+            seen[k] = true;
+            return true;
+          });
+        }
+        return { table: t, hasHeader: hasHeader };
+      }
+
+      function renderPowerQueryLabHtml(sb) {
+        var n = Math.max(0, Math.min(PQ_STEPS.length, state.pqStep || 0));
+        var res = pqApplySteps(sb.pqRaw, n);
+        var t = res.table;
+        var width = t.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+
+        var stepsHtml = '<div class="pq-steps">';
+        for (var i = 0; i < PQ_STEPS.length; i++) {
+          var cls = i < n ? ' done' : (i === n ? ' next' : '');
+          stepsHtml += '<button type="button" class="pq-step' + cls + '" data-pq-step="' + i + '"' + (i === n ? '' : ' disabled') + '>' +
+            '<span class="pq-num">' + (i < n ? '✓' : (i + 1)) + '</span>' +
+            '<span><strong>' + escapeHtml(PQ_STEPS[i].name) + '</strong> — ' + escapeHtml(PQ_STEPS[i].th) +
+              (i < n ? '<div class="pq-m-code">' + escapeHtml(PQ_STEPS[i].m) + '</div>' : '') +
+            '</span></button>';
+        }
+        stepsHtml += '</div>';
+
+        var grid = '<table class="excel-grid"><thead><tr><th class="excel-row-hd"></th>';
+        for (var c = 0; c < width; c++) {
+          grid += '<th class="excel-col-hd">' + (res.hasHeader ? escapeHtml(t[0][c]) : 'Column' + (c + 1)) + '</th>';
+        }
+        grid += '</tr></thead><tbody>';
+        var startRow = res.hasHeader ? 1 : 0;
+        for (var r = startRow; r < t.length; r++) {
+          grid += '<tr><td class="excel-row-hd">' + (r - startRow + 1) + '</td>';
+          for (var c2 = 0; c2 < width; c2++) {
+            var v = t[r][c2] === undefined ? '' : t[r][c2];
+            var isNum = typeof v === 'number';
+            var shown = isNum ? v.toLocaleString('en-US') : String(v).replace(/^ +| +$|  +/g, function (m) { return m.replace(/ /g, '·'); });
+            grid += '<td class="' + (isNum ? 'excel-num' : '') + '">' + escapeHtml(shown) + '</td>';
+          }
+          grid += '</tr>';
+        }
+        grid += '</tbody></table>';
+
+        var doneMsg = n === PQ_STEPS.length
+          ? '<div class="callout callout-office" style="margin:12px 0 0;">🎉 <strong>ข้อมูลสะอาดพร้อมใช้!</strong> จาก ' + (sb.pqRaw.length) + ' แถวดิบ เหลือ ' + (t.length - 1) + ' รายการ ขั้นต่อไปกด <strong>Close &amp; Load</strong> — พรุ่งนี้มีไฟล์ใหม่ แค่วางทับแล้วกด <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">F5</span> (Refresh All) ทุกขั้นตอนจะทำซ้ำให้เองอัตโนมัติ</div>'
+          : '<div class="callout callout-info" style="margin:12px 0 0;">👉 กดขั้นตอนที่ ' + (n + 1) + ' เพื่อดูข้อมูลเปลี่ยน (จุด · แทนช่องว่างที่มองไม่เห็น)</div>';
+
+        return (
+          '<section class="sandbox-card">' +
+            '<div class="sandbox-header">' +
+              '<div class="sandbox-title">🧹 Interactive Power Query Lab — ล้างไฟล์ Export ทีละขั้น</div>' +
+              '<span style="font-size:12px;opacity:0.9;">กดตามลำดับเหมือนใน Power Query Editor</span>' +
+            '</div>' +
+            '<div class="sandbox-body">' +
+              '<div style="font-weight:700;margin-bottom:8px;">Applied Steps (ขั้นตอนที่บันทึกไว้)</div>' +
+              stepsHtml +
+              '<div class="sandbox-actions" style="margin-bottom:10px;">' +
+                '<button type="button" id="btn-pq-undo" class="btn btn-secondary"' + (n === 0 ? ' disabled' : '') + '>↶ ย้อน 1 ขั้น</button>' +
+                '<button type="button" id="btn-pq-reset" class="btn btn-ghost">↺ เริ่มใหม่ (Source)</button>' +
+              '</div>' +
+              '<div class="excel-grid-wrap">' + grid + '</div>' +
+              doneMsg +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      // ---------- Level 19: What-If (Goal Seek, Scenario, Data Table) ----------
+      var WI_SCENARIOS = {
+        best: { label: 'Best case (เพิ่ม OT วันเสาร์)', days: 16 },
+        base: { label: 'Base case (ตามปฏิทิน)', days: 14 },
+        worst: { label: 'Worst case (เครื่องเสีย 2 วัน)', days: 12 }
+      };
+
+      function renderWhatIfLabHtml() {
+        var target = Number(state.wiTarget) || 0;
+        var done = Number(state.wiDone) || 0;
+        var days = Number(state.wiDays) || 0;
+        var perDay = Number(state.wiPerDay) || 0;
+        var projected = done + perDay * days;
+        var gap = projected - target;
+        var ok = gap >= 0;
+
+        var scenHtml = '';
+        Object.keys(WI_SCENARIOS).forEach(function (k) {
+          scenHtml += '<button type="button" class="pivot-chip' + (state.wiScenario === k ? ' active' : '') + '" data-wi-scen="' + k + '">' +
+            escapeHtml(WI_SCENARIOS[k].label) + ' · ' + WI_SCENARIOS[k].days + ' วัน</button>';
+        });
+
+        var ss = Number(state.wiSS) || 0;
+        var stock = Number(state.wiStock) || 0;
+        var usages = [100, 120, 140, 160];
+        var lts = [3, 4, 5, 6, 7];
+        var dt = '<table class="std-table wi-table"><thead><tr><th>Lead Time ↓ / Usage →</th>';
+        usages.forEach(function (u) { dt += '<th>' + u + '/วัน</th>'; });
+        dt += '</tr></thead><tbody>';
+        lts.forEach(function (lt) {
+          dt += '<tr><td><strong>' + lt + ' วัน</strong></td>';
+          usages.forEach(function (u) {
+            var rop = u * lt + ss;
+            dt += '<td class="' + (stock <= rop ? 'wi-hit' : 'wi-ok') + '">' + rop.toLocaleString('en-US') + '</td>';
+          });
+          dt += '</tr>';
+        });
+        dt += '</tbody></table>';
+
+        return (
+          '<section class="sandbox-card">' +
+            '<div class="sandbox-header">' +
+              '<div class="sandbox-title">🎯 Interactive What-If Lab — Goal Seek · Scenario · Data Table</div>' +
+              '<span style="font-size:12px;opacity:0.9;">ปรับตัวเลขแล้วดูผลทันที</span>' +
+            '</div>' +
+            '<div class="sandbox-body">' +
+              '<h4 style="margin-bottom:8px;">1) Goal Seek — ต้องผลิตวันละเท่าไรถึงจะทันเป้าเดือนนี้?</h4>' +
+              '<div class="pc-input-grid">' +
+                '<label class="pc-field">เป้าทั้งเดือน (ชิ้น)<input id="wi-in-target" type="number" min="0" value="' + target + '"></label>' +
+                '<label class="pc-field">ผลิตไปแล้ว (ชิ้น)<input id="wi-in-done" type="number" min="0" value="' + done + '"></label>' +
+                '<label class="pc-field">วันทำงานที่เหลือ<input id="wi-in-days" type="number" min="0" value="' + days + '"></label>' +
+                '<label class="pc-field">Output ต่อวัน (ตัวแปรที่จะปรับ)<input id="wi-in-perday" type="number" min="0" value="' + perDay + '"></label>' +
+              '</div>' +
+              '<div class="kpi-grid">' +
+                '<div class="kpi-box" style="' + (ok ? 'background:#f0fdf4;border-color:#bbf7d0;' : 'background:#fef2f2;border-color:#fecaca;') + '">' +
+                  '<div class="kpi-label">ยอดคาดการณ์สิ้นเดือน</div>' +
+                  '<div class="kpi-value">' + projected.toLocaleString('en-US') + '</div>' +
+                  '<div class="kpi-formula">=ผลิตแล้ว + Output/วัน × วันที่เหลือ</div>' +
+                '</div>' +
+                '<div class="kpi-box">' +
+                  '<div class="kpi-label">' + (ok ? 'เกินเป้า' : 'ขาดอีก') + '</div>' +
+                  '<div class="kpi-value" style="color:' + (ok ? '#15803d' : '#b91c1c') + ';">' + Math.abs(gap).toLocaleString('en-US') + ' ชิ้น</div>' +
+                  '<div class="kpi-formula">=ยอดคาดการณ์ − เป้า</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="sandbox-actions" style="margin:10px 0 18px;">' +
+                '<button type="button" id="btn-wi-goalseek" class="btn btn-primary">🎯 Goal Seek: ตั้งยอดคาดการณ์ = เป้า โดยปรับ Output/วัน</button>' +
+              '</div>' +
+              '<h4 style="margin-bottom:8px;">2) Scenario — ถ้าจำนวนวันทำงานเปลี่ยน?</h4>' +
+              '<div class="pivot-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;">' + scenHtml + '</div>' +
+              '<h4 style="margin-bottom:8px;">3) Data Table — ROP ทุกคู่ Lead Time × Usage (แดง = สต็อกปัจจุบันถึงจุดสั่งซื้อแล้ว)</h4>' +
+              '<div class="pc-input-grid">' +
+                '<label class="pc-field">Safety Stock<input id="wi-in-ss" type="number" min="0" value="' + ss + '"></label>' +
+                '<label class="pc-field">สต็อกปัจจุบัน<input id="wi-in-stock" type="number" min="0" value="' + stock + '"></label>' +
+              '</div>' +
+              '<div class="excel-grid-wrap">' + dt + '</div>' +
+              '<div class="kpi-formula" style="margin-top:6px;">สูตรมุมซ้ายบนของ Data Table: =Usage × LeadTime + SafetyStock</div>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
       function renderSandboxHtml(lesson) {
         var sb = lesson.sandbox;
         if (!sb) return '';
@@ -4644,8 +6127,10 @@
         var extraLabHtml = sb.isConditionalLab ? renderConditionalLabHtml(sb) : '';
         var prodLabHtml = sb.isProductionLab ? renderProductionKpiLabHtml() : '';
         var hiddenGemsHtml = sb.isHiddenGemsLab ? renderHiddenGemsPlaygroundHtml() : '';
+        var pqLabHtml = sb.isPowerQueryLab ? renderPowerQueryLabHtml(sb) : '';
+        var whatIfHtml = sb.isWhatIfLab ? renderWhatIfLabHtml() : '';
         var tasks = sb.tasks || [];
-        if (!tasks.length) return extraLabHtml + prodLabHtml + hiddenGemsHtml;
+        if (!tasks.length) return extraLabHtml + pqLabHtml + prodLabHtml + hiddenGemsHtml + whatIfHtml;
 
         var tIdx = state.activeTaskIndex;
         if (tIdx >= tasks.length) tIdx = 0;
@@ -4668,6 +6153,21 @@
 
         var targetPos = parseCellRef(activeTask.targetCell);
         var rowMeta = sb.isSubtotalDemo ? getSubtotalRowMeta(activeRows) : null;
+        setSheetCtx(activeTask, sb, targetPos);
+
+        // Solved dynamic-array task: show the spilled result in the grid
+        var solvedSpill = {};
+        if (isSolved && activeTask.spill && targetPos) {
+          var spRes = evaluateFormula(activeTask.solution, activeRows, null);
+          if (!spRes.error && Array.isArray(spRes.value)) {
+            var spM = toMatrix(spRes.value);
+            for (var spr = 0; spr < spM.length; spr++) {
+              for (var spc = 0; spc < spM[spr].length; spc++) {
+                solvedSpill[(targetPos.row + spr) + '-' + (targetPos.col + spc)] = spM[spr][spc];
+              }
+            }
+          }
+        }
 
         // Build Grid
         var gridHtml = '<table class="excel-grid"><thead><tr><th class="excel-row-hd"></th>';
@@ -4704,13 +6204,18 @@
               displayVal = liveRes.error ? liveRes.error : liveRes.value;
             }
 
+            var spillKey = r + '-' + c2;
+            var isSpillCell = Object.prototype.hasOwnProperty.call(solvedSpill, spillKey);
+            if (isSpillCell) displayVal = solvedSpill[spillKey];
             var isTarget = (targetPos && targetPos.row === r && targetPos.col === c2);
             var tdClasses = [];
+            if (isSpillCell) tdClasses.push('excel-spill');
             if (r === 0) tdClasses.push('excel-header-row');
             if (typeof displayVal === 'number') tdClasses.push('excel-num');
             if (isTarget) tdClasses.push('excel-active-cell');
 
-            var formatted = typeof displayVal === 'number' ? displayVal.toLocaleString('en-US') : escapeHtml(displayVal);
+            var cellFmt = (isTarget || isSpillCell) ? activeTask.format : (activeTask.colFormats ? activeTask.colFormats[c2] : null);
+            var formatted = typeof displayVal === 'number' ? escapeHtml(formatCellValue(displayVal, cellFmt)) : escapeHtml(displayVal);
             if (sb.isSubtotalDemo && c2 === 3 && r >= 1 && r <= 6) {
               formatted = '<button type="button" class="sb-hide-btn' + (isManualHidden ? ' is-hidden' : '') + '" data-hide-row="' + r + '">' +
                 (isManualHidden ? '👁 แสดงแถว' : '🙈 ซ่อน (Hide)') + '</button>';
@@ -4781,7 +6286,8 @@
             '</div>' +
           '</section>' +
           prodLabHtml +
-          hiddenGemsHtml
+          hiddenGemsHtml +
+          whatIfHtml
         );
       }
 
@@ -4899,6 +6405,61 @@
             var oi = parseInt(this.getAttribute('data-opt-idx'), 10);
             state.quizAnswers[lesson.id + '-' + qi] = oi;
             saveState();
+            render();
+          });
+        }
+
+        // Power Query Lab (Level 16)
+        var pqBtns = document.querySelectorAll('[data-pq-step]');
+        for (var pqb = 0; pqb < pqBtns.length; pqb++) {
+          pqBtns[pqb].addEventListener('click', function () {
+            var idx = parseInt(this.getAttribute('data-pq-step'), 10);
+            if (idx === state.pqStep) {
+              state.pqStep = idx + 1;
+              render();
+            }
+          });
+        }
+        var pqUndo = document.getElementById('btn-pq-undo');
+        if (pqUndo) pqUndo.addEventListener('click', function () { state.pqStep = Math.max(0, state.pqStep - 1); render(); });
+        var pqReset = document.getElementById('btn-pq-reset');
+        if (pqReset) pqReset.addEventListener('click', function () { state.pqStep = 0; render(); });
+
+        // What-If Lab (Level 19)
+        var wiInputs = [
+          { id: 'wi-in-target', key: 'wiTarget' },
+          { id: 'wi-in-done', key: 'wiDone' },
+          { id: 'wi-in-days', key: 'wiDays' },
+          { id: 'wi-in-perday', key: 'wiPerDay' },
+          { id: 'wi-in-ss', key: 'wiSS' },
+          { id: 'wi-in-stock', key: 'wiStock' }
+        ];
+        wiInputs.forEach(function (item) {
+          var el = document.getElementById(item.id);
+          if (!el) return;
+          el.addEventListener('change', function () {
+            state[item.key] = parseFloat(this.value) || 0;
+            if (item.key === 'wiDays') state.wiScenario = '';
+            render();
+          });
+        });
+        var wiSeek = document.getElementById('btn-wi-goalseek');
+        if (wiSeek) {
+          wiSeek.addEventListener('click', function () {
+            var d = Number(state.wiDays) || 0;
+            if (d <= 0) { showToast('วันทำงานที่เหลือต้องมากกว่า 0'); return; }
+            var exact = (Number(state.wiTarget) - Number(state.wiDone)) / d;
+            state.wiPerDay = Math.max(0, Math.ceil(exact));
+            render();
+            showToast('Goal Seek ได้ ' + (Math.round(exact * 100) / 100).toLocaleString('en-US') + ' ชิ้น/วัน' + (exact === state.wiPerDay ? ' พอดี' : ' → ปัดขึ้นเป็น ' + state.wiPerDay + ' ชิ้น/วัน'));
+          });
+        }
+        var wiScen = document.querySelectorAll('[data-wi-scen]');
+        for (var wsi = 0; wsi < wiScen.length; wsi++) {
+          wiScen[wsi].addEventListener('click', function () {
+            var k = this.getAttribute('data-wi-scen');
+            state.wiScenario = k;
+            state.wiDays = WI_SCENARIOS[k].days;
             render();
           });
         }
@@ -5027,12 +6588,50 @@
         var resetBtn = document.getElementById('btn-reset-formula');
         var feedbackEl = document.getElementById('sandbox-feedback');
 
+        var spilledCells = [];
+        function clearSpill() {
+          for (var sc = 0; sc < spilledCells.length; sc++) {
+            spilledCells[sc].el.innerHTML = spilledCells[sc].html;
+            spilledCells[sc].el.classList.remove('excel-spill');
+          }
+          spilledCells = [];
+        }
+
         function runFormula() {
           var rowMeta = sb.isSubtotalDemo ? getSubtotalRowMeta(activeRows) : null;
-          var res = evaluateFormula(inputEl.value, activeRows, rowMeta);
           var tp = parseCellRef(activeTask.targetCell);
+          setSheetCtx(activeTask, sb, tp);
+          var res = evaluateFormula(inputEl.value, activeRows, rowMeta);
           var cellEl = tp ? document.getElementById('sb-cell-' + tp.row + '-' + tp.col) : null;
           var livePill = document.getElementById('sb-live-pill');
+          clearSpill();
+
+          // Dynamic array result -> spill into the cells below / to the right (or #SPILL! if blocked)
+          if (!res.error && Array.isArray(res.value) && tp) {
+            var spillMat = toMatrix(res.value);
+            var blocked = false;
+            for (var si = 0; si < spillMat.length && !blocked; si++) {
+              for (var sj = 0; sj < spillMat[si].length; sj++) {
+                if (si === 0 && sj === 0) continue;
+                var srcRow = activeRows[tp.row + si];
+                var srcVal = srcRow ? srcRow[tp.col + sj] : '';
+                if (srcVal !== '' && srcVal !== undefined && srcVal !== null) { blocked = true; break; }
+              }
+            }
+            if (blocked) {
+              res = { error: '#SPILL! (มีข้อมูลขวางพื้นที่ที่ผลลัพธ์จะกระจายลงไป — ต้องเว้นช่องด้านล่าง/ด้านขวาให้ว่าง)' };
+            } else {
+              for (var si2 = 0; si2 < spillMat.length; si2++) {
+                for (var sj2 = 0; sj2 < spillMat[si2].length; sj2++) {
+                  var sEl = document.getElementById('sb-cell-' + (tp.row + si2) + '-' + (tp.col + sj2));
+                  if (!sEl) continue;
+                  spilledCells.push({ el: sEl, html: sEl.innerHTML });
+                  sEl.textContent = formatCellValue(spillMat[si2][sj2], activeTask.format);
+                  sEl.classList.add('excel-spill');
+                }
+              }
+            }
+          }
 
           feedbackEl.classList.add('show');
           if (res.error) {
@@ -5042,9 +6641,11 @@
             return;
           }
 
-          var display = typeof res.value === 'number' ? res.value.toLocaleString('en-US', { maximumFractionDigits: 10 }) :
-            (typeof res.value === 'boolean' ? (res.value ? 'TRUE' : 'FALSE') : String(res.value));
-          if (cellEl) cellEl.textContent = display;
+          var isSpill = Array.isArray(res.value);
+          var display = isSpill
+            ? flattenMatrix(res.value).map(function (x) { return formatCellValue(x, activeTask.format); }).join(', ')
+            : formatCellValue(res.value, activeTask.format);
+          if (cellEl && !isSpill) cellEl.textContent = display;
           if (livePill) livePill.textContent = 'SUBTOTAL ปัจจุบัน: ' + display;
 
           var expectedVal = activeTask.expectedValue;
@@ -5052,7 +6653,8 @@
             expectedVal = evaluateFormula(activeTask.solution, activeRows, rowMeta).value;
           }
 
-          var isMatch = String(res.value).trim() === String(expectedVal).trim();
+          var actualCmp = isSpill ? flattenMatrix(res.value).join('|') : String(res.value);
+          var isMatch = actualCmp.trim() === String(expectedVal).trim();
           if (sb.isSubtotalDemo && inputEl.value.toUpperCase().indexOf('SUBTOTAL') === -1) {
             isMatch = false;
           }
@@ -5183,7 +6785,7 @@
           '<section class="lesson-hero">' +
             '<span class="level-pill">คู่มือพกพาสำหรับคนทำงาน</span>' +
             '<h1>📑 Cheat Sheet รวมสูตร Excel &amp; คีย์ลัดออฟฟิศ</h1>' +
-            '<p>ค้นหาสูตรจาก 14 ระดับได้ทันที พร้อมปุ่มคัดลอกไปวางใช้งานจริง</p>' +
+            '<p>ค้นหาสูตรจาก 20 ระดับได้ทันที พร้อมปุ่มคัดลอกไปวางใช้งานจริง</p>' +
           '</section>' +
           '<div class="cheat-controls">' +
             '<input id="cheat-search-input" type="text" class="cheat-search" placeholder="🔍 ค้นหาชื่อสูตร เช่น SUBTOTAL, XLOOKUP, TEXTJOIN, OT, Filter..." value="' + escapeHtml(state.cheatQuery) + '">' +
