@@ -1634,7 +1634,7 @@
       }
 
       // =========================================
-      // 2. CURRICULUM DATA (12 COMPLETE LEVELS)
+      // 2. CURRICULUM DATA (14 COMPLETE LEVELS)
       // =========================================
       var LESSONS = [
         // ---------------- LEVEL 1 ----------------
@@ -1785,6 +1785,8 @@
                 placeholder: 'เช่น =B2*(1+$D$2)',
                 hint: 'ใช้สูตร =B2*(1+$D$2) เพื่อบวก VAT 7% จากช่อง D2',
                 solution: '=B2*(1+$D$2)',
+                mustInclude: '$D$2',
+                mustIncludeMsg: 'โจทย์นี้ให้ฝึกล็อกเซลล์อัตราภาษี — อ้างอิงเป็น <code>$D$2</code> (กด F4) แทนการพิมพ์ 1.07 หรือ D2 เฉยๆ',
                 expectedValue: 1070
               },
               {
@@ -1967,7 +1969,7 @@
               '<h3>5. 3 เทคนิคระดับโปรสำหรับงานออฟฟิศ</h3>' +
               '<ol class="list-clean">' +
                 '<li><strong>ป้องกันการบวกซ้ำ (Double Counting):</strong> หากในตารางมีแถวสรุปยอดย่อยของแต่ละแผนกด้วย <code>SUBTOTAL</code> อยู่แล้ว เมื่อเขียน <code>=SUBTOTAL(109, C2:C50)</code> ที่บรรทัด Grand Total ด้านล่าง Excel จะข้ามแถวที่มีสูตร SUBTOTAL ย่อยให้อัตโนมัติ</li>' +
-                '<li><strong>รันเลขลำดับอัตโนมัติไม่กระโดดเวลา Filter:</strong> พิมพ์สูตรนี้ในช่อง A2 แล้วลากลง:<div class="code-block">=SUBTOTAL(103, $B$2:B2)</div>ไม่ว่าจะกรองแผนกไหน เลขลำดับจะเรียง 1, 2, 3... สวยงามเสมอ</li>' +
+                '<li><strong>รันเลขลำดับอัตโนมัติไม่กระโดดเวลา Filter:</strong> พิมพ์สูตรนี้ในช่อง A2 แล้วลากลง:<div class="code-block">=SUBTOTAL(103, $B$2:B2)</div>ไม่ว่าจะกรองแผนกไหน เลขลำดับจะเรียง 1, 2, 3... สวยงามเสมอ <em style="color:var(--text-muted);">(ข้อควรรู้: บางครั้ง Excel จะมองแถวสุดท้ายเป็นแถวสรุปยอดแล้วค้างไว้ล่างสุดตอน Filter — แก้ได้โดยแปลงเป็น Excel Table ด้วย Ctrl+T หรือเว้นแถวสรุปยอดไว้ใต้ตาราง)</em></li>' +
                 '<li><strong>ใช้คู่กับ Excel Table (Total Row):</strong> เมื่อกด <span class="kbd">Ctrl</span>+<span class="kbd">T</span> แล้วติ๊กเปิด <em>Total Row</em> Excel จะใส่สูตร <code>SUBTOTAL(109, ...)</code> ให้เองโดยอัตโนมัติ</li>' +
               '</ol>' +
             '</div>',
@@ -2094,6 +2096,7 @@
                 placeholder: 'เช่น =SUMIF(B2:B5,"กทม.",C2:C5)',
                 hint: '=SUMIF(B2:B5, "กทม.", C2:C5)',
                 solution: '=SUMIF(B2:B5,"กทม.",C2:C5)',
+                acceptFnGroups: [['SUMIF'], ['SUMIFS']],
                 expectedValue: 120000
               },
               {
@@ -2537,8 +2540,9 @@
             '</div>' +
             '<div class="card card-highlight">' +
               '<h3>2. การคำนวณค่าล่วงเวลา (OT) ตามกฎหมายแรงงานไทย</h3>' +
-              '<p>สำหรับพนักงานรายเดือน มาตรฐานการคิดค่าแรงต่อชั่วโมงคือ <strong>เงินเดือน ÷ 30 วัน ÷ 8 ชั่วโมง</strong> จากนั้นคูณอัตรา OT (วันทำงานปกติ <code>1.5</code> เท่า / วันหยุด <code>3</code> เท่า) และคูณจำนวนชั่วโมง OT:</p>' +
+              '<p>สำหรับพนักงานรายเดือน มาตรฐานการคิดค่าแรงต่อชั่วโมงคือ <strong>เงินเดือน ÷ 30 วัน ÷ 8 ชั่วโมง</strong> จากนั้นคูณอัตรา OT (OT วันทำงานปกติ <code>1.5</code> เท่า / OT ที่ทำ<strong>เกินเวลาปกติในวันหยุด</strong> <code>3</code> เท่า) และคูณจำนวนชั่วโมง OT:</p>' +
               '<div class="code-block">=(เงินเดือน / 30 / 8) * 1.5 * ชั่วโมงOT<br>=(B5/30/8)*1.5*C5</div>' +
+              '<p style="margin-top:10px;"><strong>อย่าสับสน:</strong> การมา<strong>ทำงานในเวลาปกติของวันหยุด</strong> (ยังไม่เกินเวลา) ไม่ใช่ OT 3 เท่า — พนักงานรายเดือนได้ค่าทำงานในวันหยุด <strong>เพิ่มอีก 1 เท่า</strong> ส่วนพนักงานรายวันได้ <strong>2 เท่า</strong> อัตรา 3 เท่าใช้เฉพาะชั่วโมงที่ทำ<strong>เกินเวลาปกติ</strong>ในวันหยุดเท่านั้น (อัตราขั้นต่ำตาม พ.ร.บ.คุ้มครองแรงงาน มาตรา 61–63)</p>' +
             '</div>',
           scenario: 'ฝ่าย HR ต้องคำนวณอายุงานเพื่อจ่ายเบี้ยขยันประจำปี คำนวณวันทำงานจริงของพนักงานที่เพิ่งเข้าใหม่ด้วย <code>NETWORKDAYS</code> และฝ่ายบัญชีต้องใช้ <code>EOMONTH(วันเปิดบิล, 1)</code> เพื่อกำหนดวันครบกำหนดวางบิลสิ้นเดือนถัดไป',
           warning: 'ข้อควรรู้: ฟังก์ชัน <code>DATEDIF</code> จะไม่ขึ้นป๊อปอัปแนะนำชื่อสูตรตอนพิมพ์ใน Excel (เป็นสูตรลับที่ซ่อนไว้) แต่เมื่อพิมพ์ครบวงเล็บแล้วกด Enter จะใช้งานได้ตามปกติ 100%',
@@ -2888,8 +2892,9 @@
                 instruction: 'พิมพ์สูตรในช่อง <strong>D2</strong> เพื่อปัดยอดสั่งซื้อวัตถุดิบ (B2 = 105 ชิ้น) ขึ้นให้ลงตัวตาม <strong>Pack Size 20 ชิ้น (C2)</strong> ด้วยฟังก์ชัน <code>CEILING</code>',
                 targetCell: 'D2',
                 placeholder: 'เช่น =CEILING(B2, C2)',
-                hint: '=CEILING(ยอดต้องการ, ขนาดแพ็ก) -> =CEILING(B2, C2)',
+                hint: '=CEILING(ยอดต้องการ, ขนาดแพ็ก) -> =CEILING(B2, C2) หรือหาจำนวนแพ็กแล้วคูณกลับ -> =ROUNDUP(B2/C2, 0)*C2',
                 solution: '=CEILING(B2, C2)',
+                acceptFnGroups: [['CEILING'], ['CEILING.MATH'], ['ROUNDUP']],
                 expectedValue: 120,
                 columns: ['A', 'B', 'C', 'D'],
                 rows: [
@@ -3250,6 +3255,11 @@
           var single = getCellVal(rangeStr, rows);
           return [[single]];
         }
+        // Whole-column references such as D:D or $B:$C -> rows 1..last row of the sheet
+        var colOnly = /^\$?[A-Z]+$/i;
+        if (colOnly.test(parts[0].trim()) && colOnly.test(parts[1].trim())) {
+          parts = [parts[0].trim() + '1', parts[1].trim() + Math.max(rows.length, 1)];
+        }
         var p1 = parseCellRef(parts[0]);
         var p2 = parseCellRef(parts[1]);
         if (!p1 || !p2) return [];
@@ -3507,7 +3517,12 @@
           return { value: Number(expr) };
         }
 
-        // 3. Top-level string concatenation (&)
+        // 3a. Top-level comparison (=, <>, <, >, <=, >=) -> TRUE / FALSE (lowest precedence, like Excel)
+        if (findTopLevelComparison(expr) !== -1) {
+          return { value: evalCondition(expr, rows, rowMeta) };
+        }
+
+        // 3b. Top-level string concatenation (&)
         var ampParts = splitTopLevel(expr, '&');
         if (ampParts.length > 1) {
           var joined = '';
@@ -3525,7 +3540,9 @@
         }
 
         // 5. Top-level Function Call
-        var fnMatch = expr.match(/^([A-Z0-9_.]+)\((.*)\)$/i);
+        // Only treat as a single call when the opening "(" is closed by the LAST character,
+        // so =SUM(B2:B3)+SUM(C2:C3) goes to the arithmetic parser instead of being misread as one SUM.
+        var fnMatch = isWholeFunctionCall(expr) ? expr.match(/^([A-Z][A-Z0-9_.]*)\((.*)\)$/i) : null;
         if (fnMatch) {
           var fn = fnMatch[1].toUpperCase();
           var inner = fnMatch[2].trim();
@@ -4011,24 +4028,256 @@
           return { error: '#NAME? (ไม่รู้จักฟังก์ชัน ' + fn + ')' };
         }
 
-        // 6. Basic Arithmetic Evaluation (supporting cell refs like $D$2, parentheses, +-*/)
-        var replaced = expr.replace(/\$?[A-Z]+\$?\d+/gi, function (ref) {
-          var v = getCellVal(ref, rows);
-          return typeof v === 'number' ? String(v) : '0';
-        });
-        if (/^[0-9+\-*/().\s]+$/.test(replaced)) {
-          try {
-            var calc = Function('"use strict"; return (' + replaced + ');')();
-            if (typeof calc === 'number' && isFinite(calc)) {
-              return { value: Math.round(calc * 100) / 100 };
-            }
-            return { error: '#DIV/0!' };
-          } catch (e) {
-            return { error: '#VALUE! (รูปแบบสูตรคำนวณไม่ถูกต้อง)' };
+        // 6. Arithmetic: + - * / ^ %, parentheses, cell refs, and function calls mixed in
+        //    e.g. =ROUNDUP(B2/C2,0)*C2, =SUM(B2:B3)+SUM(C2:C3), =B2*107%
+        return evalArithmetic(expr, rows, rowMeta);
+      }
+
+      // Index of the first comparison operator outside quotes/parentheses, or -1
+      function findTopLevelComparison(s) {
+        var depth = 0, inQ = false;
+        for (var i = 0; i < s.length; i++) {
+          var ch = s[i];
+          if (ch === '"') inQ = !inQ;
+          else if (inQ) continue;
+          else if (ch === '(') depth++;
+          else if (ch === ')') depth--;
+          else if (depth === 0 && (ch === '<' || ch === '>' || ch === '=')) return i;
+        }
+        return -1;
+      }
+
+      // Index of the ")" that closes the "(" at openIdx, or -1
+      function findClosingParen(s, openIdx) {
+        var depth = 0, inQ = false;
+        for (var i = openIdx; i < s.length; i++) {
+          var ch = s[i];
+          if (ch === '"') inQ = !inQ;
+          else if (inQ) continue;
+          else if (ch === '(') depth++;
+          else if (ch === ')') {
+            depth--;
+            if (depth === 0) return i;
+          }
+        }
+        return -1;
+      }
+
+      function isWholeFunctionCall(s) {
+        var m = s.match(/^[A-Z][A-Z0-9_.]*\(/i);
+        if (!m) return false;
+        return findClosingParen(s, m[0].length - 1) === s.length - 1;
+      }
+
+      // Excel date serial (1900 system) for "YYYY-MM-DD" strings, so =C2-B2 works on dates
+      function dateToSerial(str) {
+        var m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return null;
+        var utc = Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+        return Math.round((utc - Date.UTC(1899, 11, 30)) / 86400000);
+      }
+
+      function toNumberForMath(v) {
+        if (typeof v === 'number') return { value: v };
+        if (typeof v === 'boolean') return { value: v ? 1 : 0 };
+        if (v === '' || v === null || v === undefined) return { value: 0 };
+        var s = String(v).trim();
+        var serial = dateToSerial(s);
+        if (serial !== null) return { value: serial };
+        if (/^#(N\/A|DIV\/0!|VALUE!|REF!|NAME\?|NUM!)/i.test(s)) return { error: s.split(' ')[0] };
+        if (s !== '' && !isNaN(Number(s))) return { value: Number(s) };
+        return { error: '#VALUE! (นำข้อความไปคำนวณตัวเลขไม่ได้)' };
+      }
+
+      function evalArithmetic(expr, rows, rowMeta) {
+        var src = expr;
+        var pos = 0;
+        var BAD = { error: 'รูปแบบสูตรไม่ถูกต้อง ลองกดปุ่ม "ดูคำใบ้" นะครับ' };
+
+        function skipWs() {
+          while (pos < src.length && /\s/.test(src[pos])) pos++;
+        }
+
+        function numOf(res) {
+          if (res.error) return res;
+          return toNumberForMath(res.value);
+        }
+
+        function parsePrimary() {
+          skipWs();
+          if (pos >= src.length) return BAD;
+          var ch = src[pos];
+          var rest = src.slice(pos);
+          var m;
+
+          if (ch === '(') {
+            var close = findClosingParen(src, pos);
+            if (close === -1) return BAD;
+            var innerRes = evalExpr(src.slice(pos + 1, close), rows, rowMeta);
+            pos = close + 1;
+            return innerRes;
+          }
+          if (ch === '"') {
+            var endQ = src.indexOf('"', pos + 1);
+            if (endQ === -1) return BAD;
+            var strVal = src.slice(pos + 1, endQ);
+            pos = endQ + 1;
+            return { value: strVal };
+          }
+          if ((m = rest.match(/^\d+(\.\d+)?/))) {
+            pos += m[0].length;
+            return { value: Number(m[0]) };
+          }
+          if ((m = rest.match(/^[A-Z][A-Z0-9_.]*\(/i))) {
+            var fnClose = findClosingParen(src, pos + m[0].length - 1);
+            if (fnClose === -1) return BAD;
+            var callRes = evalExpr(src.slice(pos, fnClose + 1), rows, rowMeta);
+            pos = fnClose + 1;
+            return callRes;
+          }
+          if ((m = rest.match(/^\$?[A-Z]+\$?\d+(:\$?[A-Z]+\$?\d+)?/i)) || (m = rest.match(/^\$?[A-Z]+:\$?[A-Z]+/i))) {
+            pos += m[0].length;
+            if (m[0].indexOf(':') !== -1) return { error: '#VALUE! (ใช้ช่วงเซลล์ ' + m[0].toUpperCase() + ' คำนวณตรงๆ ไม่ได้ ลองครอบด้วย SUM)' };
+            return { value: getCellVal(m[0], rows) };
+          }
+          if ((m = rest.match(/^(TRUE|FALSE)\b/i))) {
+            pos += m[0].length;
+            return { value: m[0].toUpperCase() === 'TRUE' };
+          }
+          return BAD;
+        }
+
+        function parsePostfix() {
+          var r = parsePrimary();
+          if (r.error) return r;
+          skipWs();
+          while (src[pos] === '%') {
+            pos++;
+            r = numOf(r);
+            if (r.error) return r;
+            r = { value: r.value / 100 };
+            skipWs();
+          }
+          return r;
+        }
+
+        function parseUnary() {
+          skipWs();
+          if (src[pos] === '-' || src[pos] === '+') {
+            var neg = src[pos] === '-';
+            pos++;
+            var u = numOf(parseUnary());
+            if (u.error) return u;
+            return { value: neg ? -u.value : u.value };
+          }
+          return parsePostfix();
+        }
+
+        function parsePower() {
+          var left = parseUnary();
+          if (left.error) return left;
+          skipWs();
+          while (src[pos] === '^') {
+            pos++;
+            var a = numOf(left);
+            if (a.error) return a;
+            var b = numOf(parseUnary());
+            if (b.error) return b;
+            left = { value: Math.pow(a.value, b.value) };
+            skipWs();
+          }
+          return left;
+        }
+
+        function parseTerm() {
+          var left = parsePower();
+          if (left.error) return left;
+          skipWs();
+          while (src[pos] === '*' || src[pos] === '/') {
+            var op = src[pos++];
+            var a = numOf(left);
+            if (a.error) return a;
+            var b = numOf(parsePower());
+            if (b.error) return b;
+            if (op === '/' && b.value === 0) return { error: '#DIV/0!' };
+            left = { value: op === '*' ? a.value * b.value : a.value / b.value };
+            skipWs();
+          }
+          return left;
+        }
+
+        function parseSum() {
+          var left = parseTerm();
+          if (left.error) return left;
+          skipWs();
+          while (src[pos] === '+' || src[pos] === '-') {
+            var op = src[pos++];
+            var a = numOf(left);
+            if (a.error) return a;
+            var b = numOf(parseTerm());
+            if (b.error) return b;
+            left = { value: op === '+' ? a.value + b.value : a.value - b.value };
+            skipWs();
+          }
+          return left;
+        }
+
+        var result = parseSum();
+        if (result.error) return result;
+        skipWs();
+        if (pos < src.length) return BAD;
+        if (typeof result.value === 'number') {
+          if (!isFinite(result.value)) return { error: '#NUM!' };
+          // Trim floating-point noise (e.g. 0.1+0.2) without the old 2-decimal cut-off
+          result = { value: Math.round(result.value * 1e10) / 1e10 };
+        }
+        return result;
+      }
+
+      function stripQuotedText(s) {
+        return String(s).replace(/"[^"]*"/g, '""');
+      }
+
+      function extractFnNames(formula) {
+        var names = [];
+        var rx = /([A-Z][A-Z0-9_.]*)\s*\(/gi;
+        var m;
+        var src = stripQuotedText(formula);
+        while ((m = rx.exec(src))) {
+          var n = m[1].toUpperCase();
+          if (names.indexOf(n) === -1) names.push(n);
+        }
+        return names;
+      }
+
+      // Returns '' when the formula is an acceptable way to solve the task, otherwise a Thai explanation (HTML)
+      function checkFormulaMethod(formula, task) {
+        var body = stripQuotedText(formula).replace(/[A-Z][A-Z0-9_.]*\s*\(/gi, '(');
+        var hasRef = /\$?[A-Z]+\$?\d+|\$?[A-Z]+:\$?[A-Z]+/i.test(body);
+        if (!hasRef) {
+          return 'สูตรนี้พิมพ์ตัวเลข/คำตอบลงไปตรงๆ ลองอ้างอิงเซลล์ในตาราง (เช่น B2, C2) เพื่อให้สูตรคำนวณใหม่เองเมื่อข้อมูลเปลี่ยน';
+        }
+
+        var groups = task.acceptFnGroups || [extractFnNames(task.solution)];
+        groups = groups.filter(function (g) { return g && g.length; });
+        if (groups.length) {
+          var used = extractFnNames(formula);
+          var okGroup = groups.some(function (g) {
+            return g.every(function (fnName) { return used.indexOf(fnName) !== -1; });
+          });
+          if (!okGroup) {
+            var wanted = groups.map(function (g) { return g.join(' + '); }).join(' หรือ ');
+            return 'โจทย์นี้ให้ฝึกใช้ฟังก์ชัน <code>' + escapeHtml(wanted) + '</code> ลองเขียนใหม่ด้วยฟังก์ชันนี้ดูนะครับ';
           }
         }
 
-        return { error: 'รูปแบบสูตรไม่ถูกต้อง ลองกดปุ่ม "ดูคำใบ้" นะครับ' };
+        if (task.mustInclude) {
+          var norm = String(formula).toUpperCase().replace(/\s+/g, '');
+          if (norm.indexOf(String(task.mustInclude).toUpperCase()) === -1) {
+            return task.mustIncludeMsg || ('โจทย์นี้ต้องมี <code>' + escapeHtml(task.mustInclude) + '</code> อยู่ในสูตร');
+          }
+        }
+        return '';
       }
 
       function evaluateFormula(formulaStr, rows, rowMeta) {
@@ -4793,7 +5042,8 @@
             return;
           }
 
-          var display = typeof res.value === 'number' ? res.value.toLocaleString('en-US') : String(res.value);
+          var display = typeof res.value === 'number' ? res.value.toLocaleString('en-US', { maximumFractionDigits: 10 }) :
+            (typeof res.value === 'boolean' ? (res.value ? 'TRUE' : 'FALSE') : String(res.value));
           if (cellEl) cellEl.textContent = display;
           if (livePill) livePill.textContent = 'SUBTOTAL ปัจจุบัน: ' + display;
 
@@ -4805,6 +5055,13 @@
           var isMatch = String(res.value).trim() === String(expectedVal).trim();
           if (sb.isSubtotalDemo && inputEl.value.toUpperCase().indexOf('SUBTOTAL') === -1) {
             isMatch = false;
+          }
+
+          // The value is right — now check the learner actually practised the formula, not just typed the answer
+          var methodIssue = isMatch ? checkFormulaMethod(inputEl.value, activeTask) : '';
+          if (methodIssue) {
+            feedbackEl.innerHTML = '<div class="callout callout-warn" style="margin-bottom:0;">⚠️ ได้ผลลัพธ์ <strong>' + escapeHtml(display) + '</strong> ถูกแล้ว แต่ยังไม่ผ่านโจทย์นี้: ' + methodIssue + '</div>';
+            return;
           }
 
           if (isMatch) {
