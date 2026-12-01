@@ -1425,6 +1425,16 @@
       }
       .mobile-topbar {
         display: flex;
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .container {
+        padding: 18px 14px 44px;
+      }
+    }
+
+    @media (max-width: 680px) {
       .grid-2, .grid-3, .hg-grid {
         grid-template-columns: 1fr;
       }
@@ -1456,14 +1466,6 @@
           <div class="progress-header">
             <span>ความคืบหน้าการเรียน</span>
             <span class="progress-pct" id="progress-text">0/14 บท (0%)</span>
-          </div>
-          </div>
-          <button type="button" id="btn-close-sidebar" class="btn-close-sidebar" aria-label="ปิดเมนู">&times;</button>
-        </div>
-        <div class="progress-box">
-          <div class="progress-header">
-            <span>ความคืบหน้าการเรียน</span>
-            <span class="progress-pct" id="progress-text">0/13 บท (0%)</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="progress-fill"></div>
@@ -3140,13 +3142,6 @@
         'ทั้งหมด', 'คำนวณพื้นฐาน', 'SUBTOTAL', 'เงื่อนไข', 'ค้นหาข้อมูล', 'ข้อความ', 'วันที่และเวลา', 'Production Control', 'สูตรลับสายโปร', 'คีย์ลัด'
       ];
 
-      // =========================================
-      // 3. CHEAT SHEET DATA
-      // =========================================
-      var CHEAT_CATEGORIES = [
-        'ทั้งหมด', 'คำนวณพื้นฐาน', 'SUBTOTAL', 'เงื่อนไข', 'ค้นหาข้อมูล', 'ข้อความ', 'วันที่และเวลา', 'Production Control', 'คีย์ลัด'
-      ];
-
       var CHEAT_SHEET = [
         { cat: 'คำนวณพื้นฐาน', code: '=SUM(B2:B10)', desc: 'หาผลรวมตัวเลขทั้งหมดในช่วงที่เลือก' },
         { cat: 'คำนวณพื้นฐาน', code: '=AVERAGE(B2:B10)', desc: 'หาค่าเฉลี่ยของตัวเลขในช่วง' },
@@ -3414,6 +3409,34 @@
         }
         return { error: '#N/A (หน่วยวัดไม่รองรับหรือไม่ใช่กลุ่มเดียวกัน)' };
       }
+
+      function matchCriteria(cellVal, criteria) {
+        var crit = String(criteria === null || criteria === undefined ? '' : criteria).trim();
+        var opMatch = crit.match(/^(>=|<=|<>|>|<|=)(.*)$/);
+        if (opMatch) {
+          var op = opMatch[1];
+          var targetRaw = opMatch[2].trim();
+          var targetNum = Number(targetRaw);
+          var cellNum = Number(cellVal);
+          var bothNum = !isNaN(targetNum) && targetRaw !== '' && !isNaN(cellNum) && String(cellVal).trim() !== '';
+          if (bothNum) {
+            if (op === '>=') return cellNum >= targetNum;
+            if (op === '<=') return cellNum <= targetNum;
+            if (op === '<>') return cellNum !== targetNum;
+            if (op === '>') return cellNum > targetNum;
+            if (op === '<') return cellNum < targetNum;
+            if (op === '=') return cellNum === targetNum;
+          }
+          var sCell = String(cellVal).trim().toLowerCase();
+          var sTarget = targetRaw.toLowerCase();
+          if (op === '<>') return sCell !== sTarget;
+          if (op === '=') return sCell === sTarget;
+          return false;
+        }
+        if (crit.indexOf('*') !== -1 || crit.indexOf('?') !== -1) {
+          var rxStr = '^' + crit.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$';
+          return new RegExp(rxStr, 'i').test(String(cellVal).trim());
+        }
         return String(cellVal).trim().toLowerCase() === crit.toLowerCase();
       }
 
@@ -4142,6 +4165,165 @@
         );
       }
 
+      function renderPivotSimulatorHtml(sb) {
+        var filtered = sb.rawSales.filter(function (row) {
+          return state.pivotBranchFilter === 'ALL' || row.branch === state.pivotBranchFilter;
+        });
+
+        var groups = {};
+        for (var i = 0; i < filtered.length; i++) {
+          var key = filtered[i][state.pivotRowField];
+          if (!groups[key]) groups[key] = { sum: 0, count: 0 };
+          groups[key].sum += filtered[i].sales;
+          groups[key].count += 1;
+        }
+
+        var keys = Object.keys(groups);
+        var rowsData = [];
+        var maxVal = 1;
+        var grandSum = 0;
+        var grandCount = 0;
+
+        for (var k = 0; k < keys.length; k++) {
+          var g = groups[keys[k]];
+          var val = state.pivotMetric === 'sum' ? g.sum : (state.pivotMetric === 'avg' ? Math.round(g.sum / g.count) : g.count);
+          if (val > maxVal) maxVal = val;
+          grandSum += g.sum;
+          grandCount += g.count;
+          rowsData.push({ label: keys[k], val: val });
+        }
+
+        var grandDisplay = state.pivotMetric === 'sum'
+          ? grandSum.toLocaleString('en-US')
+          : (state.pivotMetric === 'avg' ? (grandCount ? Math.round(grandSum / grandCount).toLocaleString('en-US') : '0') : grandCount.toLocaleString('en-US'));
+
+        var fieldTitle = state.pivotRowField === 'dept' ? 'แผนก' : (state.pivotRowField === 'branch' ? 'สาขา' : 'เดือน');
+        var metricTitle = state.pivotMetric === 'sum' ? 'ผลรวมยอดขาย (Sum)' : (state.pivotMetric === 'avg' ? 'ค่าเฉลี่ยยอดขาย (Average)' : 'จำนวนรายการ (Count)');
+
+        var tableRowsHtml = '';
+        var barsHtml = '';
+        for (var r = 0; r < rowsData.length; r++) {
+          var pct = Math.round((rowsData[r].val / maxVal) * 100);
+          tableRowsHtml +=
+            '<tr><td><strong>' + escapeHtml(rowsData[r].label) + '</strong></td>' +
+            '<td class="excel-num">' + rowsData[r].val.toLocaleString('en-US') + '</td></tr>';
+          barsHtml +=
+            '<div class="pivot-bar-row">' +
+              '<div class="pivot-bar-label"><span>' + escapeHtml(rowsData[r].label) + '</span><span>' + rowsData[r].val.toLocaleString('en-US') + '</span></div>' +
+              '<div class="pivot-bar-track"><div class="pivot-bar-fill" style="width:' + pct + '%;"></div></div>' +
+            '</div>';
+        }
+
+        return (
+          '<section class="sandbox-card">' +
+            '<div class="sandbox-header">' +
+              '<div class="sandbox-title">📊 Interactive PivotTable &amp; Slicer Simulator</div>' +
+              '<span style="font-size:12px;opacity:0.9;">ลองสลับมิติข้อมูลและกด Slicer เพื่อดูสรุปยอดทันที</span>' +
+            '</div>' +
+            '<div class="sandbox-body">' +
+              '<div class="lab-controls">' +
+                '<div class="lab-control-group">' +
+                  '<span>Rows (จัดกลุ่มตาม):</span>' +
+                  '<div class="pivot-btn-group">' +
+                    '<button type="button" class="pivot-chip' + (state.pivotRowField === 'dept' ? ' active' : '') + '" data-pivot-row="dept">แผนก</button>' +
+                    '<button type="button" class="pivot-chip' + (state.pivotRowField === 'branch' ? ' active' : '') + '" data-pivot-row="branch">สาขา</button>' +
+                    '<button type="button" class="pivot-chip' + (state.pivotRowField === 'month' ? ' active' : '') + '" data-pivot-row="month">เดือน</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="lab-control-group">' +
+                  '<span>Values (วิธีสรุป):</span>' +
+                  '<div class="pivot-btn-group">' +
+                    '<button type="button" class="pivot-chip' + (state.pivotMetric === 'sum' ? ' active' : '') + '" data-pivot-metric="sum">Sum</button>' +
+                    '<button type="button" class="pivot-chip' + (state.pivotMetric === 'avg' ? ' active' : '') + '" data-pivot-metric="avg">Average</button>' +
+                    '<button type="button" class="pivot-chip' + (state.pivotMetric === 'count' ? ' active' : '') + '" data-pivot-metric="count">Count</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="lab-controls">' +
+                '<div class="lab-control-group">' +
+                  '<span>🎛️ Slicer กรองสาขา:</span>' +
+                  '<div class="pivot-btn-group">' +
+                    '<button type="button" class="pivot-chip' + (state.pivotBranchFilter === 'ALL' ? ' active' : '') + '" data-pivot-branch="ALL">ทุกสาขา</button>' +
+                    '<button type="button" class="pivot-chip' + (state.pivotBranchFilter === 'กทม.' ? ' active' : '') + '" data-pivot-branch="กทม.">กทม.</button>' +
+                    '<button type="button" class="pivot-chip' + (state.pivotBranchFilter === 'เชียงใหม่' ? ' active' : '') + '" data-pivot-branch="เชียงใหม่">เชียงใหม่</button>' +
+                    '<button type="button" class="pivot-chip' + (state.pivotBranchFilter === 'ภูเก็ต' ? ' active' : '') + '" data-pivot-branch="ภูเก็ต">ภูเก็ต</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid-2">' +
+                '<div class="table-wrap">' +
+                  '<table class="std-table">' +
+                    '<thead><tr><th>' + fieldTitle + '</th><th style="text-align:right;">' + metricTitle + '</th></tr></thead>' +
+                    '<tbody>' +
+                      tableRowsHtml +
+                      '<tr class="hl-row"><td>Grand Total</td><td class="excel-num">' + grandDisplay + '</td></tr>' +
+                    '</tbody>' +
+                  '</table>' +
+                '</div>' +
+                '<div class="mini-box" style="margin:0;">' +
+                  '<h4 style="margin-bottom:10px;">กราฟเปรียบเทียบ (PivotChart)</h4>' +
+                  barsHtml +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderProductionKpiLabHtml() {
+        var plan = Number(state.pcPlan) || 0;
+        var actual = Number(state.pcActual) || 0;
+        var ng = Number(state.pcNg) || 0;
+        var daily = Number(state.pcDailyUsage) || 0;
+        var lt = Number(state.pcLeadTime) || 0;
+        var ss = Number(state.pcSafetyStock) || 0;
+        var stock = Number(state.pcCurrentStock) || 0;
+
+        var achievePct = plan > 0 ? ((actual / plan) * 100).toFixed(1) + '%' : '0.0%';
+        var defectPct = (actual + ng) > 0 ? ((ng / (actual + ng)) * 100).toFixed(2) + '%' : '0.00%';
+        var rop = (daily * lt) + ss;
+        var needOrder = stock <= rop;
+
+        return (
+          '<section class="sandbox-card">' +
+            '<div class="sandbox-header">' +
+              '<div class="sandbox-title">🏭 Interactive Production KPI &amp; ROP Lab</div>' +
+              '<span style="font-size:12px;opacity:0.9;">ลองปรับตัวเลขหน้างานเพื่อดู KPI และสถานะ ROP สดๆ</span>' +
+            '</div>' +
+            '<div class="sandbox-body">' +
+              '<div class="pc-input-grid">' +
+                '<label class="pc-field">Plan (แผนผลิต)<input id="pc-in-plan" type="number" min="0" value="' + plan + '"></label>' +
+                '<label class="pc-field">Actual OK (ผลิตดี)<input id="pc-in-actual" type="number" min="0" value="' + actual + '"></label>' +
+                '<label class="pc-field">NG (ของเสีย)<input id="pc-in-ng" type="number" min="0" value="' + ng + '"></label>' +
+                '<label class="pc-field">Daily Usage/วัน<input id="pc-in-daily" type="number" min="0" value="' + daily + '"></label>' +
+                '<label class="pc-field">Lead Time (วัน)<input id="pc-in-lt" type="number" min="0" value="' + lt + '"></label>' +
+                '<label class="pc-field">Safety Stock<input id="pc-in-safety" type="number" min="0" value="' + ss + '"></label>' +
+                '<label class="pc-field">Current Stock<input id="pc-in-stock" type="number" min="0" value="' + stock + '"></label>' +
+              '</div>' +
+              '<div class="kpi-grid">' +
+                '<div class="kpi-box">' +
+                  '<div class="kpi-label">Achievement % (ผลิตเทียบแผน)</div>' +
+                  '<div class="kpi-value">' + achievePct + '</div>' +
+                  '<div class="kpi-formula">=Actual / Plan</div>' +
+                '</div>' +
+                '<div class="kpi-box">' +
+                  '<div class="kpi-label">Defect Rate % (อัตราของเสีย)</div>' +
+                  '<div class="kpi-value">' + defectPct + '</div>' +
+                  '<div class="kpi-formula">=NG / (OK + NG)</div>' +
+                '</div>' +
+                '<div class="kpi-box" style="' + (needOrder ? 'background:#fef2f2;border-color:#fecaca;' : 'background:#f0fdf4;border-color:#bbf7d0;') + '">' +
+                  '<div class="kpi-label">Reorder Point (ROP = ' + rop.toLocaleString('en-US') + ')</div>' +
+                  '<div class="kpi-value" style="font-size:16px;color:' + (needOrder ? '#b91c1c' : '#15803d') + ';">' +
+                    (needOrder ? '⚠️ ต้องสั่งซื้อด่วน!' : '✅ สต็อกเพียงพอ') +
+                  '</div>' +
+                  '<div class="kpi-formula">=IF(Stock&lt;=ROP,"สั่งซื้อด่วน","เพียงพอ")</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
       function renderHiddenGemsPlaygroundHtml() {
         var bahtPreview = toThaiBahtText(state.hgBahtNum);
         var barCount = Math.floor((Number(state.hgReptVal) || 0) / 10);
@@ -4580,6 +4762,22 @@
         var tIdx = state.activeTaskIndex < sb.tasks.length ? state.activeTaskIndex : 0;
         var activeTask = sb.tasks[tIdx];
         var activeRows = activeTask.rows || sb.rows;
+
+        var tabBtns = document.querySelectorAll('.task-tab-btn');
+        for (var tb = 0; tb < tabBtns.length; tb++) {
+          tabBtns[tb].addEventListener('click', function () {
+            state.activeTaskIndex = parseInt(this.getAttribute('data-task-idx'), 10);
+            render();
+          });
+        }
+
+        var inputEl = document.getElementById('formula-input');
+        var runBtn = document.getElementById('btn-run-formula');
+        var hintBtn = document.getElementById('btn-hint-formula');
+        var solveBtn = document.getElementById('btn-solve-formula');
+        var resetBtn = document.getElementById('btn-reset-formula');
+        var feedbackEl = document.getElementById('sandbox-feedback');
+
         function runFormula() {
           var rowMeta = sb.isSubtotalDemo ? getSubtotalRowMeta(activeRows) : null;
           var res = evaluateFormula(inputEl.value, activeRows, rowMeta);
@@ -4602,15 +4800,6 @@
           var expectedVal = activeTask.expectedValue;
           if (sb.isSubtotalDemo) {
             expectedVal = evaluateFormula(activeTask.solution, activeRows, rowMeta).value;
-          }
-
-          var display = typeof res.value === 'number' ? res.value.toLocaleString('en-US') : String(res.value);
-          if (cellEl) cellEl.textContent = display;
-          if (livePill) livePill.textContent = 'SUBTOTAL ปัจจุบัน: ' + display;
-
-          var expectedVal = activeTask.expectedValue;
-          if (sb.isSubtotalDemo) {
-            expectedVal = evaluateFormula(activeTask.solution, sb.rows, rowMeta).value;
           }
 
           var isMatch = String(res.value).trim() === String(expectedVal).trim();
